@@ -16,9 +16,10 @@ Students first write one unit and one integration test for the function they add
 
 | Clock | Mode | Slides | Delivery |
 | --- | --- | --- | --- |
-| 0–10 | Why test | Today's Plan; Why Test? ×2 | Tests first, CI after: nothing about CI until 36. Tests state expectations written down in advance; a test guards behavior, it is not a proof. |
-| 10–24 | Unit vs integration | Unit Tests: One Function, Tiny Input; Integration Tests: The Whole Command; Which One Fails? | The template's two tests call the same function: they are not a real unit/integration pair. |
-| 24–36 | pytest | pytest Finds Your Tests; Fixtures Build Inputs Once; Exact or Approximate?; Invalid Input Must Fail Clearly | Live on the Reference repo, locally: `make test-pytest`, see the `ImportError`, write both tests, `make test-all`. |
+| 0–8 | Why test | Today's Plan; Why Test? ×2 | Tests first, CI after: nothing about CI until 36. Tests state expectations written down in advance; a test guards behavior, it is not a proof. |
+| 8–18 | Unit vs integration | Unit Tests: One Function, Tiny Input; Integration Tests: The Whole Command; Which One Fails? | The template's two tests call the same function: they are not a real unit/integration pair. |
+| 18–28 | pytest | pytest Finds Your Tests; One Test, Many Cases; Exact or Approximate?; Invalid Input Must Fail Clearly | Live on the Reference repo, locally: `make test-pytest`, see the `ImportError`. Point at the template's own `parametrize`; the `[0, 0, 3]` case would catch the Stage 4 cleanup. |
+| 28–36 | TDD | Test-Driven Development: Test First; TDD in Practice: The Missing Column | Live: write the missing-column test first, `pytest -k missing` red (`KeyError`), add the check, green, then `make test-all`. |
 | 36–44 | CI | Stage 5: CI Catches the Cleanup; What CI Needs | The device example's "cleanup" PR failing CI. Then read `github_actions.yml` top to bottom and switch on `test-pytest`. |
 | 44–50 | Why CI fails | Why CI Fails (1/2) and (2/2); Secrets Stay Out of the Repo | A real failure, lint, works-locally (uncommitted file, missing requirement, path outside the repo), secrets. Show the prepared path failure. |
 | 50–60 | Break | | 10 minutes. |
@@ -31,8 +32,9 @@ Students first write one unit and one integration test for the function they add
 
 ## Cues and expected observations
 
+- TDD step: before the check, `pytest -k missing` fails with `KeyError` (pandas), not `ValueError`; after it, `1 passed`. Parametrize IDs read `test_mean_of_one_device[counts2-1]`.
 - Running `make test-pytest` locally in a repo where `hello_world` was replaced: `ImportError: cannot import name 'hello_world'` in both template tests. Students who kept `hello_world` see green; they still replace the tests.
-- After the exercise the Reference repo gives `3 passed` (two unit, one integration). The controlled failure shows `assert '176.00' in 'DEV-A  175.00\nDEV-B  210.00\n'` (the exact text depends on how the command prints).
+- After the exercise the Reference repo gives `6 passed` (five unit, counting each parametrize case, and one integration). The controlled failure shows `assert '176.00' in 'DEV-A  175.00\nDEV-B  210.00\n'` (the exact text depends on how the command prints).
 - `docker run --rm <user>/device_analysis:0.1.0 --help` prints the click help: the `ENTRYPOINT` is the command, so arguments after the image name go to it.
 - On Apple Silicon, `--platform linux/amd64` builds under emulation: slower, but it works. Without the flag, a Windows partner gets `no matching manifest for linux/amd64`.
 - The peer test on the shared data should print the same three means as the README. A **no match** is a finding, not a failure: ask what differs (a different tag, a stale local build, an unpushed change).

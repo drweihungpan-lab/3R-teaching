@@ -128,13 +128,14 @@ In your Backend repo, create one virtual environment, install the dependencies a
 
 **Duration:** 170 minutes
 
-**Core technologies:** pytest, fixtures, `pytest.approx`, GitHub Actions, Docker, Docker Hub, git tags.
+**Core technologies:** pytest, `parametrize`, `pytest.approx`, test-driven development, GitHub Actions, Docker, Docker Hub, git tags.
 
 ### Topics
 
 - Why test: expectations written down in advance; a passing test guards behavior, it does not prove the statistics right.
 - Unit tests (one function, a tiny hand-made input) versus integration tests (the whole command on a committed synthetic file).
-- pytest, shared fixtures, explicit numerical tolerances with `pytest.approx`, and invalid input that fails with a clear message.
+- pytest, `pytest.mark.parametrize` for many cases in one test, explicit numerical tolerances with `pytest.approx`, and invalid input that fails with a clear message.
+- Test-driven development: write the test first, see it fail (red), make it pass (green), then refactor.
 - What CI needs (everything committed to the repo), switching on the commented-out test job, and why CI fails: a real failure, lint, "works on my machine" (an uncommitted file, a missing requirement, a path outside the repo), and secrets that stay out of the repo.
 - Images and containers; reading the template's Dockerfile; `docker build --platform linux/amd64`; `docker run -v` to give the container data.
 - A Release: one version number shared by the git tag (`v0.1.0`) and the Docker Hub image tag (`<user>/<package>:0.1.0`), pushed with `docker login` and `docker push` ([decision record](docs/adr/0003-release-a-docker-image-on-docker-hub.md)). PyPI, multi-architecture images, and `pip install git+…@v0.1.0` are shown as what a mature package would add.

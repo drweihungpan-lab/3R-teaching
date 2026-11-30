@@ -17,7 +17,7 @@ that it gives the same answer as yours.
 ## Today's Plan
 
 1. **Why test:** unit and integration
-2. **pytest:** fixtures, tolerance, bad input
+2. **pytest** and **TDD**
 3. **CI,** and why it fails
 4. **Image and container**
 5. **Release** on Docker Hub
@@ -72,8 +72,12 @@ tests for the behavior you declared, not a correct model.
 ## Unit Tests: One Function, Tiny Input
 
 ```python
-def test_mean_daily_count_per_device(small_csv):
-    assert mean_daily_count(small_csv) == {
+def test_mean_daily_count_per_device(tmp_path):
+    path = tmp_path / "counts.csv"
+    path.write_text("device_id,date,daily_count\n"
+                    "A,2025-01-01,1\nA,2025-01-02,2\n"
+                    "B,2025-01-01,10\n")
+    assert mean_daily_count(path) == {
         "A": pytest.approx(1.5),
         "B": pytest.approx(10),
     }
@@ -84,8 +88,9 @@ def test_mean_daily_count_per_device(small_csv):
 Fast, and points at one place.
 
 ```notes
-small_csv is three rows: A has 1 and 2 (mean 1.5), B has 10. You can check
-the answer in your head; that is the point. A unit test calls one function
+The test writes three rows: A has 1 and 2 (mean 1.5), B has 10. You can
+check the answer in your head; that is the point. tmp_path is a fresh,
+empty folder that pytest gives each test, so tests never share files. A unit test calls one function
 directly, with no command line and no real data file. When it fails, you
 know exactly which function to open.
 
@@ -166,27 +171,34 @@ code that no longer exists.
 
 ---
 
-### TOOLS · FIXTURES
-## Fixtures Build Inputs Once
+### TOOLS · PARAMETRIZE
+## One Test, Many Cases
 
 ```python
-@pytest.fixture
-def small_csv(tmp_path):
-    path = tmp_path / "counts.csv"
-    path.write_text("device_id,...")
-    return path
+@pytest.mark.parametrize("counts, expected", [
+    ([1, 2], 1.5),
+    ([10], 10),
+    ([0, 0, 3], 1),
+])
+def test_mean_of_one_device(tmp_path, counts, expected):
+    path = write_counts(tmp_path / "c.csv", counts)
+    assert mean_daily_count(path)["A"] == pytest.approx(expected)
 ```
 
-Name the fixture as an argument; **pytest supplies it.**
-
-`tmp_path` is a **fresh folder** per test.
+**One test body.** Each case **passes or fails on its own.**
 
 ```notes
-Any test that has small_csv as a parameter receives the path. tmp_path is
-itself a built-in fixture: a new empty folder for each test, deleted
-later, so tests never share or leave behind files.
+parametrize runs the same test once per row of inputs. pytest reports
+each case separately, e.g. test_mean_of_one_device[counts2-1], so
+you see exactly which case broke. Add a case by adding a line, not a new
+function. The template's own hello_world tests already use parametrize:
+open them.
 
-The full fixture is in the exercise, section 1.
+The [0, 0, 3] case pins that zero-count days are included in the mean
+(1.0, not 3.0). That is exactly the "drop zero-count days" cleanup from the
+device example: this one line would catch it. write_counts is a small
+helper in the test file that writes one device's counts; it is in the
+exercise.
 ```
 
 ---
@@ -233,9 +245,61 @@ bad is a CSV without a daily_count column. Without a
 check, pandas raises a KeyError deep inside; with one line in your
 function, the user reads "counts.csv has no daily_count column".
 
-The code to add is in the exercise:
+We add that check test-first: the next two slides.
+```
+
+---
+
+### TESTING · TDD
+## Test-Driven Development: Test First
+
+```text
+1. red       write a test for behavior
+             that does not exist yet
+2. green     write the least code that passes
+3. refactor  tidy up; the tests stay green
+```
+
+> [!TIP] **A test you saw fail can catch a bug.**
+
+```notes
+TDD: write the test before the code. Red: the new test fails, because
+the behavior is missing. That proves the test can fail; a test written
+after the code may pass for the wrong reason and never notice anything.
+Green: the smallest change that makes it pass. Refactor: rename, simplify,
+remove duplication, with the tests as a safety net.
+
+TDD is a working habit, not a rule for every line. It fits best when the
+expected behavior is clear before you start, like a validation rule.
+```
+
+---
+
+### EXAMPLE · TDD
+## TDD in Practice: The Missing Column
+
+```text
+$ pytest -k missing      red
+FAILED ... KeyError: 'daily_count'
+
+  add the check in mean_daily_count
+
+$ pytest -k missing      green
+1 passed
+```
+
+**Test first.** Then the **two lines** that make it pass.
+
+```notes
+Live on the Reference repo, locally. Write
+test_missing_daily_count_column_is_rejected (previous slide) BEFORE
+touching the function. Run pytest -k missing: red, and the failure is a
+KeyError from pandas, not our ValueError. Now add:
     if "daily_count" not in counts.columns:
         raise ValueError(f"{path} has no daily_count column")
+Run again: green. Then refactor if anything is untidy, and run make
+test-all to see everything is still green. Students do exactly this cycle
+in exercise section 1.
 ```
 
 ---
@@ -586,7 +650,7 @@ Not done in this course; know they exist.
 ### HANDS-ON
 ## Hands-On
 
-1. **Tests:** one unit, one integration test, locally.
+1. **Tests:** parametrize, TDD, integration, locally.
 2. **CI:** switch on `test-pytest`, PR, red, then green.
 3. **Release:** build, tag, push `0.1.0`.
 4. **Peer test:** your partner's image.
