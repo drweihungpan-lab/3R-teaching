@@ -298,6 +298,6 @@ Your Backend repo is now ready for the rest of the course.
 - Create a branch, add a function, and open a pull request.
 - Review a classmate's pull request and merge your own after approval.
 
-Session 3 adds tests, CI, and tagging a Release that others can install.
+Session 3 adds tests, CI, and a Release: a Docker image that others can pull and run.
 
 See the [glossary](../../GLOSSARY.md) for repository terms.

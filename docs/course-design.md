@@ -9,7 +9,7 @@ The [syllabus](../SYLLABUS.md) is the single source for audience, workload, sess
 - The framework and engineering workflow are the teaching priority; UI development and model complexity are not. The Frontend repo is supplied and not edited.
 - Reproducibility under the course convention is discussed conceptually rather than through a required independent simulation. Cross-group reproduction and new-data experiments are not required.
 - Every session opens with one open bubble tea shop question. Session 1 also presents published reproducibility statistics before the definitions. Students' answers are not mapped to the three Rs for them.
-- Packages are shared as tagged Releases installed from a git URL, not through a package registry; see [ADR 0002](adr/0002-distribute-by-git-tag-not-registry.md).
+- Packages are shared as Releases: a git tag and a Docker Hub image tag with one version number, not through a Python package registry; see [ADR 0003](adr/0003-release-a-docker-image-on-docker-hub.md), which supersedes [ADR 0002](adr/0002-distribute-by-git-tag-not-registry.md) in part.
 - Cookiecutter is taught as a tool students can customize, not hidden behind a template repository.
 
 ## Materials and workflow

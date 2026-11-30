@@ -82,5 +82,5 @@ In Session 2, they will learn how to:
 - Review each other's code meaningfully.
 - Merge collaboratively.
 
-Tagging and installing a Release comes in Session 3. The Backend repo they created today is their working repo for all five sessions; the Sandbox is only for check-ins and course files.
+Tagging a Release and pushing it to Docker Hub comes in Session 3. The Backend repo they created today is their working repo for all five sessions; the Sandbox is only for check-ins and course files.
 

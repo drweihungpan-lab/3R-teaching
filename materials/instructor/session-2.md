@@ -23,7 +23,7 @@ Delivery and rehearsal notes. Students set up one virtual environment in their o
 | 60–75 | Git | Git: Three Places; `git clone`; Look Before You Commit; `git commit`; `git push`; `git pull`; Undo Before You Commit | Names for last week's commands; `status`/`diff`/`log` and the staging area; demo `pull` after a web edit; `git restore` instead of re-cloning. |
 | 75–95 | Branches | Why Branches? ×2; How a Branch Works; Working With Branches; On the Branch: Mean per Device; Pitfall: The Old Code Still Runs; Reinstall After Every Change | Create `feature/device-summary` live, make the change, show the stale `Hello world`, then `make update-requirements`, `pip install -r requirements.txt`, `pip install .`. |
 | 95–110 | Pull requests | From Branch to Pull Request; Code Review on GitHub; Optional: A Merge Conflict | Explain `origin` and `-u`; push, open the PR, review it live, author merges, `git pull`, then a new branch for the next change. Skip the conflict slide if short of time. |
-| 110–170 | Hands-on | Hands-On; Optional: The Check on Your PR (backup); Prepare for Session 3 | [Exercise](../exercises/session-2.md) §§1–3 in class; §§4–5 at home. |
+| 110–170 | Hands-on | Hands-On; Optional: The Check on Your PR (backup); Prepare for Session 3 | [Exercise](../exercises/session-2.md) §§1–3 in class; §§4–6 at home, including Docker Desktop and a Docker Hub account. |
 
 ## Check-in and review rules
 

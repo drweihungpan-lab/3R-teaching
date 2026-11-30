@@ -903,14 +903,16 @@ with #; in Session 3 you switch it on and add tests.
 
 **Today:** a pull request in your Backend repo, link posted.
 
-**At home:** review, get approved, merge. Before Session 3.
+**At home:** review, merge, install Docker. Before Session 3.
 
-**Next:** tests, CI, and automatic Releases.
+**Next:** tests, CI, and a Docker Hub Release.
 
 ```notes
 The exercise is finished at home (about 2 hours): review, approval and
-merge must all be done before Session 3 starts. Session 3: once a PR is
-approved and merged, CI runs the tests and creates the Release with
-semantic-release. Remind: Show-and-tell again at the start of Session 3.
+merge must all be done before Session 3 starts. Also at home (exercise
+section 6): install Docker Desktop, post a docker run hello-world screenshot
+and a Docker Hub username in the check-in issue. Session 3: tests and CI on
+your own function, then your first Release as a Docker image that a partner
+pulls and runs. Remind: Show-and-tell again at the start of Session 3.
 Anyone may be asked.
 ```

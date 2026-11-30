@@ -30,7 +30,7 @@ Terminology varies across disciplines. This course uses the definitions in [GLOS
 | Principle | Course meaning | Course activity |
 | --- | --- | --- |
 | Repeatability | Matching results under the same conditions | Run the same pipeline twice using the same input and local environment |
-| Replicability | Matching results under slightly different conditions | Install a teammate's Release into a fresh environment, and run the same code locally and in Docker, then compare outputs |
+| Replicability | Matching results under slightly different conditions | Pull and run a partner's Release image on your own machine, and run the same code locally and in Docker, then compare outputs |
 | Reproducibility | Matching results under very different conditions, such as an independent simulation | Discuss conceptually; an independent simulation is not required |
 
 The practical focus is repeatability and replicability. Cleaned records and counts must match exactly. Calculated decimal values must agree within a stated numerical tolerance documented in the tests. Cross-group reproduction and new-data experiments are not required.
@@ -41,7 +41,7 @@ By the end of the course, students should be able to:
 
 1. Use an isolated Python environment and explain how configuration and dependencies affect execution.
 2. Collaborate through feature branches, descriptive commits, pull requests, and meaningful peer reviews.
-3. Generate a package from a template, explain how its modules, metadata, and command-line entry point fit together, tag a Release, and install a Release from a git URL.
+3. Generate a package from a template, explain how its modules, metadata, and command-line entry point fit together, and release it as a versioned Docker image that others can pull and run.
 4. Run tests for declared processing behavior and invalid inputs, and interpret local and CI failures.
 5. Connect the processing package to a FastAPI service and launch it with the Frontend repo using Docker Compose, explaining how the services communicate.
 6. Demonstrate repeatability and replicability with explicit output comparisons.
@@ -61,7 +61,7 @@ Guided practice not finished in the 60 minutes continues at home (about 2 hours)
 
 ## Teaching approach and projects
 
-The [device example](GLOSSARY.md) is the one dataset used in class. It is synthetic, generated with a fixed seed, and documented in the Sandbox. Its Stage 4 processing code is the basis of the package every group generates in Session 2, and the same data and predictions carry through the tests, the API, and the Docker comparison, so outputs can be compared across groups.
+The [device example](GLOSSARY.md) is the one dataset used in class. It is synthetic, generated with a fixed seed, and documented in the Sandbox. Each session opens with the device example's next stage. Students apply the same steps to their own package: the function they add in Session 2 reads the device example's data, and the same data carries through their tests, their Docker image, the API, and the Docker comparison, so outputs can be compared across students.
 
 Each group will independently select its own dataset and statistical question for the final project. Topic approval is not required; groups may discuss their selected topic with the instructor. Cleaning, processing, summaries, visualization, and modeling are possible project activities. Modeling is optional, and complexity earns no additional credit.
 
@@ -120,46 +120,49 @@ Create a new GitHub repository. Clone the course cookiecutter template, run cook
 
 ### Guided practice
 
-In your Backend repo, create one virtual environment, install the dependencies and the package the way the Dockerfile does (`pip install -r requirements.txt`, then `pip install .`), and reinstall after each code change. Then, on a feature branch, add your own function and command-line option, push, open a pull request, and post its link in the Sandbox's Session 2 check-in issue. Review a classmate's pull request (Approve plus at least one line comment), and merge your own only after approval. Finish the exercise at home (about 2 hours).
+In your Backend repo, create one virtual environment, install the dependencies and the package the way the Dockerfile does (`pip install -r requirements.txt`, then `pip install .`), and reinstall after each code change. Then, on a feature branch, add your own function and command-line option, push, open a pull request, and post its link in the Sandbox's Session 2 check-in issue. Review a classmate's pull request (Approve plus at least one line comment), and merge your own only after approval. At home, also install Docker Desktop, run `docker run hello-world`, and create a Docker Hub account for Session 3. Finish the exercise at home (about 2 hours).
 
-**Progress checkpoint:** before Session 3, each student has merged one approved pull request in their Backend repo and reviewed one classmate's.
+**Progress checkpoint:** before Session 3, each student has merged one approved pull request in their Backend repo, reviewed one classmate's, and has Docker working with a Docker Hub account.
 
-## Session 3: Defensive engineering with pytest and CI
+## Session 3: Tests, CI, and a Docker Hub Release
 
 **Duration:** 170 minutes
 
-**Core technologies:** pytest, fixtures, `pytest.approx`, GitHub Actions, git tags, `pip install git+`.
+**Core technologies:** pytest, fixtures, `pytest.approx`, GitHub Actions, Docker, Docker Hub, git tags.
 
 ### Topics
 
-- Declared processing behavior and invalid-input handling as tests.
-- Shared test fixtures and explicit numerical tolerances.
-- Switching on the commented-out test job in the CI workflow; reading CI results.
-- A Release: after a pull request is approved and merged, the group bumps the version, tags it (`git tag v0.1.0`), and anyone can install that pinned version with `pip install git+https://…@v0.1.0` ([decision record](docs/adr/0002-distribute-by-git-tag-not-registry.md)). Automating the tag with semantic-release, and PyPI and TestPyPI, are discussed as what a mature package would use.
+- Why test: expectations written down in advance; a passing test guards behavior, it does not prove the statistics right.
+- Unit tests (one function, a tiny hand-made input) versus integration tests (the whole command on a committed synthetic file).
+- pytest, shared fixtures, explicit numerical tolerances with `pytest.approx`, and invalid input that fails with a clear message.
+- What CI needs (everything committed to the repo), switching on the commented-out test job, and why CI fails: a real failure, lint, "works on my machine" (an uncommitted file, a missing requirement, a path outside the repo), and secrets that stay out of the repo.
+- Images and containers; reading the template's Dockerfile; `docker build --platform linux/amd64`; `docker run -v` to give the container data.
+- A Release: one version number shared by the git tag (`v0.1.0`) and the Docker Hub image tag (`<user>/<package>:0.1.0`), pushed with `docker login` and `docker push` ([decision record](docs/adr/0003-release-a-docker-image-on-docker-hub.md)). PyPI, multi-architecture images, and `pip install git+…@v0.1.0` are shown as what a mature package would add.
 
 ### Guided practice
 
-Add tests to the group's Backend repo, switch on the pytest job, observe a controlled failing test turn CI red, fix it, and verify green. At home, tag the first Release and install it from its git URL into a fresh environment. Finish the exercise at home (about 2 hours).
+In your Backend repo, switch on the pytest job, add one unit test and one integration test for your own function, open a pull request, and watch a controlled failing test turn CI red, then green. Tag `v0.1.0`, build your image for `linux/amd64`, and push it to Docker Hub. Pull and run an assigned partner's image on the shared data and post the command, output, and match or no match in the Sandbox's Session 3 check-in issue (this may finish at home). At home, write the CI job that builds and pushes your image when a `v*` tag is pushed, release `v0.1.1` through it, and ask your partner to re-test. Finish the exercise at home (about 2 hours).
 
-**Progress checkpoint:** passing local tests and passing CI in the Backend repo, visible review evidence, and a tagged Release that installs from its git URL.
+**Progress checkpoint:** before Session 4, each student has passing local tests and green CI in their Backend repo with a reviewed pull request, `0.1.0` on Docker Hub, a partner's match evidence in the check-in issue, and a green CI push job for `v0.1.1`.
 
-## Session 4: FastAPI, containers, and service orchestration
+## Session 4: FastAPI and service orchestration
 
 **Duration:** 170 minutes
 
-**Core technologies:** FastAPI, Pydantic, Docker, `python:3.12-slim`, Streamlit (supplied), Docker Compose.
+**Core technologies:** FastAPI, Pydantic, Docker Compose, Streamlit (supplied).
 
 ### Topics
 
 - Hour one: adding an API to the Backend repo as an optional install extra; request and response schemas as a contract; one processing function behind two interfaces (command line and API).
-- Hour two: the Dockerfile, images and containers, container networking and service names such as `http://backend:8000`, readiness, and building the Frontend repo from a pinned release in Compose.
+- Hour two: one image, two commands: Compose runs the Session 3 image with `command:` overridden to start the API, and `build: .` during development; container networking and service names such as `http://backend:8000`, readiness, and building the Frontend repo from a pinned release in Compose.
+- Releasing `v0.2.0` through each student's own CI push job.
 - Comparing outputs across repeated local runs and local/container environments (last exercise step).
 
 ### Guided practice
 
-Run `docker compose up --build` with the supplied Frontend repo, trace a CSV upload from the page to the API and back, and diagnose one controlled configuration or connection fault. Finish the exercise at home (about 2 hours); its last step is the local-versus-Docker output comparison for Session 5.
+Run `docker compose up --build` with the supplied Frontend repo, trace a CSV upload from the page to the API and back, and diagnose one controlled configuration or connection fault. Release `v0.2.0` through your CI push job. Finish the exercise at home (about 2 hours); its last step is the local-versus-Docker output comparison for Session 5.
 
-**Progress checkpoint:** both services run together from the Backend repo.
+**Progress checkpoint:** both services run together from the Backend repo, and `v0.2.0` is on Docker Hub.
 
 ## Session 5: Final showcase and live engineering review
 
@@ -176,7 +179,7 @@ Each group will demonstrate its project and show the required evidence in its ow
 - Explain the connection between the page, API, processing package, and container services.
 - Show feature branches, descriptive commits, pull requests, and meaningful peer code reviews in the Backend repo.
 - Show each student's required authored PR and review of a teammate's PR.
-- Show tagged Releases and a successful install of a Release from its git URL.
+- Show tagged Releases on Docker Hub, the CI job that pushes them, and a partner's successful run of a Release image.
 - Show passing local tests and GitHub Actions checks.
 - Demonstrate input validation and explain the relevant tests.
 - Demonstrate matching repeated local runs and matching local/Docker outputs using the declared comparison criteria.
