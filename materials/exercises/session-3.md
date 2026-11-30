@@ -111,7 +111,7 @@ Now add a behavior **test-first**: red, green, refactor.
 
    ```python
        if "daily_count" not in counts.columns:
-           raise ValueError(f"{path} has no daily_count column")
+           raise ValueError("no daily_count column in the CSV")
    ```
 
    Run `pytest -k missing` again: `1 passed`.

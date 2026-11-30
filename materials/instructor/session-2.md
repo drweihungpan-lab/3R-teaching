@@ -6,7 +6,7 @@ Delivery and rehearsal notes. Students set up one virtual environment in their o
 
 - The Reference Backend repo is [device_analysis_demo](https://github.com/drweihungpan-lab/device_analysis_demo): package `device_analysis`, command `device_analysis --message`, `hello_world` logging at four levels. Its `main` must stay the template output.
 - Clone `3R-device-example` next to it, so `../3R-device-example/data/device_counts.csv` exists (columns `device_id`, `date`, `daily_count`). Do not copy the CSV into the repo.
-- Rehearse the `feature/device-summary` change on a local branch: replace `hello_world` with a mean `daily_count` per device, replace `--message` with `--input`, add `pandas` to `install_requires`. Expected means: DEV-A 174.00, DEV-B 209.94, DEV-C 254.77. Keep it as a fallback; do it live in class.
+- Rehearse the `feature/device-summary` change on a local branch: replace `hello_world` with a mean `daily_count` per device, replace `--message` with `--input`, add `pandas` to `install_requires`. Expected means: DEV-A 174.00, DEV-B 209.94, DEV-C 254.77. The finished change is on the Reference repo's `feature/device-summary` branch: use it to rehearse and as a fallback, and do it live in class.
 - Open a Sandbox issue titled **Session 2 check-in** and pin it. Students post their PR link there.
 - Arrange a second account or a student to review your demo PR live.
 
