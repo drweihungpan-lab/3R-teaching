@@ -473,8 +473,7 @@ the image name in docker run is passed to it as arguments, like --input.
 ## `docker build`
 
 ```bash
-docker build --platform linux/amd64 \
-  -t <user>/device_analysis:0.1.0 .
+docker build -t <user>/device_analysis:0.1.0 .
 docker run --rm <user>/device_analysis:0.1.0 --help
 ```
 
@@ -490,27 +489,6 @@ tests/ and build files out.
 The name has three parts: your Docker Hub username, the package, and the
 version. Image names must be lowercase, or you get "repository name must be
 lowercase".
-```
-
----
-
-### TECH DECISIONS · PLATFORM
-## Why `linux/amd64`?
-
-Apple Silicon builds `arm64` by default.
-
-A Windows classmate then gets `no matching manifest`.
-
-> [!TIP] **Always build** `--platform linux/amd64` **in this course.**
-
-```notes
-Images are built for one CPU architecture. An M-series Mac builds arm64
-unless told otherwise; most Windows and Intel machines run amd64. Building
-amd64 everywhere means every classmate can run every image. Macs run amd64
-images under emulation: slower, but fine for our small CSV files.
-
-A mature image is multi-architecture (one name, several platforms): see the
-optional slide at the end. Decision recorded in ADR 0003.
 ```
 
 ---
@@ -563,11 +541,38 @@ Never reuse a version for different code: bump it.
 
 ---
 
+### SECURITY · TOKEN
+## Log In with a Token
+
+```bash
+docker login -u <user>
+Password:   ← paste your token
+```
+
+Docker Hub → **Account settings → Personal access tokens**, **Read & Write**.
+
+> [!CAUTION] **Never commit a token.** Leaked? Delete it.
+
+```notes
+Docker Hub wants a personal access token (PAT), not the account password.
+Generate one under Account settings, Personal access tokens, with Read &
+Write access, because pushing writes. Copy it at once: Docker Hub shows it
+only once.
+
+Nothing appears while you paste the token: that is normal. Login Succeeded
+means Docker Desktop has stored it, so you log in once per machine.
+
+A token is a password with a narrower scope: keep it out of files, commits
+and chat. If one leaks, delete it on the same page and make a new one. In
+the CI job at home you make a second token for GitHub Actions.
+```
+
+---
+
 ### RELEASE · PUSH
 ## Push to Docker Hub
 
 ```bash
-docker login
 docker push <user>/device_analysis:0.1.0
 ```
 
@@ -576,7 +581,6 @@ Your image now has a **public page** on Docker Hub.
 > [!CAUTION] **Synthetic data only.** Images are public.
 
 ```notes
-docker login asks for your Docker Hub username and password (or a token).
 docker push uploads the layers; the first push creates the repository,
 public by default.
 

@@ -197,18 +197,35 @@ A **Release** is one version number shared by a git tag and a Docker Hub image t
    git push origin v0.1.0
    ```
 
-3. Read the template's `Dockerfile` before you build: it installs `requirements.txt`, then the package, and its `ENTRYPOINT` is your command. Then build, run, log in, and push:
+3. Read the template's `Dockerfile` before you build: it installs `requirements.txt`, then the package, and its `ENTRYPOINT` is your command. Then build and run it from your repo's root:
 
    ```bash
-   docker build --platform linux/amd64 -t <user>/device_analysis:0.1.0 .
+   docker build -t <user>/device_analysis:0.1.0 .
    docker run --rm <user>/device_analysis:0.1.0 --help
-   docker login
+   ```
+
+   Docker image names must be **lowercase**.
+
+4. Log in to Docker Hub with a **personal access token (PAT)**, not your account password:
+
+   1. On [hub.docker.com](https://hub.docker.com/), open **Account settings → Personal access tokens → Generate new token**. Give it a name such as `laptop`, choose **Read & Write** access, and copy the token straight away: Docker Hub shows it only once.
+   2. Log in, and when asked for `Password:`, paste the token. Nothing appears while you paste, which is normal.
+
+      ```bash
+      docker login -u <user>
+      ```
+
+      You should see `Login Succeeded`. Docker Desktop saves the token securely, so you log in only once per machine.
+
+   Keep the token out of files, commits and chat messages. If it leaks, delete it on the same Docker Hub page and create a new one.
+
+5. Push the image:
+
+   ```bash
    docker push <user>/device_analysis:0.1.0
    ```
 
-   `--platform linux/amd64` makes the image run on every classmate's machine, Windows or Mac. Docker image names must be **lowercase**.
-
-4. Run your own image on the shared data. From the folder that contains `3R-device-example`:
+6. Run your own image on the shared data. From the folder that contains `3R-device-example`:
 
    ```bash
    cd 3R-device-example
@@ -217,12 +234,15 @@ A **Release** is one version number shared by a git tag and a Docker Hub image t
 
    `-v` mounts your `data` folder into the container as `/data`; the container cannot see your files otherwise.
 
-5. Add a **Release** section to your repo's README: the `docker run` command above and the output you expect. Open `https://hub.docker.com/r/<user>/device_analysis` and check the tag `0.1.0` is there.
+7. Add a **Release** section to your repo's README: the `docker run` command above and the output you expect. Open `https://hub.docker.com/r/<user>/device_analysis` and check the tag `0.1.0` is there.
 
 | Symptom | Fix |
 | --- | --- |
 | `invalid reference format: repository name must be lowercase` | Use a lowercase username and package name in the tag. |
 | `denied: requested access to the resource is denied` | Run `docker login`; the tag must start with **your** Docker Hub username. |
+| `unauthorized: incorrect username or password` | You typed your password, or the token was not copied whole. Create a new token and log in again. |
+| Your partner gets `no matching manifest for linux/amd64` | Your image was built on an Apple Silicon Mac. Rebuild with `docker build --platform linux/amd64 -t <user>/device_analysis:0.1.0 .` and push again. |
+| Mac: `error getting credentials ... docker-credential-desktop` | In Docker Desktop, open **Settings → Advanced**, choose **System** and apply. Then open a new terminal. |
 | `Cannot connect to the Docker daemon` | Start Docker Desktop and wait for **Engine running**. |
 | `no such file or directory` for `/data/...` | Run from the folder that contains `data/`, and pass `/data/...`, not your laptop path. |
 
@@ -248,7 +268,7 @@ This is replicability: the same Release, on a different machine, gives the same 
 
 So far you pushed the image by hand. Now write a CI job that builds and pushes it **whenever you push a `v*` tag**. The template does not ship this job; you write it yourself from the documentation.
 
-1. On Docker Hub, open **Account settings → Personal access tokens** and create a token with **Read & Write** access.
+1. On Docker Hub, open **Account settings → Personal access tokens** and create a **second** token with **Read & Write** access, named for example `github-actions`. Keep it separate from your laptop token, so you can delete one without breaking the other.
 2. In your GitHub repo, open **Settings → Secrets and variables → Actions** and add two repository secrets: `DOCKERHUB_USERNAME` (your username) and `DOCKERHUB_TOKEN` (the token). Never put the token in a file.
 3. Create a new workflow file, for example `.github/workflows/release.yml`. Hints:
    - Trigger: `on: push: tags: ['v*']`.

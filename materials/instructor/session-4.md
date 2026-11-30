@@ -5,7 +5,7 @@ Docker basics were Session 3. Hour one puts the student's Session 2 function beh
 ## Prepare before class
 
 - **The Frontend repo must have the tag `v1.0.0`** that `compose.yaml` pins to, and `docker compose build` must work from it on a clean machine. Check: `gh api repos/drweihungpan-lab/3R-frontend/tags`.
-- Check the Session 3 check-in issue: every student has `0.1.x` on Docker Hub and a green CI push job. Students whose job is still red release `v0.2.0` by hand in class (`docker build --platform linux/amd64`, `docker push`) and fix the job at home.
+- Check the Session 3 check-in issue: every student has `0.1.x` on Docker Hub and a green CI push job. Students whose job is still red release `v0.2.0` by hand in class (`docker build`, `docker push`) and fix the job at home.
 - The Reference Backend repo [device_analysis_demo](https://github.com/drweihungpan-lab/device_analysis_demo) has the end of Session 3 on its `session-3` branch and the end of Session 4 on `session-4` (API, `compose.yaml`, `0.2.0`, README comparison). Start the demo from `session-3`. Its CI push job is added after the Session 3 take-home is due. `mean_daily_count` must accept a path **or** a file object (`pandas.read_csv` does both); the API passes the upload's file object.
 - Rehearse on the Reference repo: the dependency change and `make update-requirements`; `api.py`; `uvicorn` with both `curl` calls and the 422; `compose.yaml`; `docker compose up --build`, an upload, the wrong-port fault and its fix; the `v0.2.0` tag and the green push job; Compose with `image: <you>/device_analysis:0.2.0`.
 - Pre-build the Frontend image on the instructor machine. On a slow network, students can share one build: `docker compose build frontend` takes the longest the first time.

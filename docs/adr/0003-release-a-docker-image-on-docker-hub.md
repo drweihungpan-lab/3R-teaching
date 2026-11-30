@@ -7,7 +7,7 @@ Status: accepted. Supersedes [0002](0002-distribute-by-git-tag-not-registry.md) 
 A **Release** is a Docker image on Docker Hub. One version number drives both the git tag and the image tag: the student bumps the version, tags `v0.1.0`, builds `<dockerhub-user>/<package>:0.1.0` from the template's Dockerfile, and pushes it. Others get that exact version with `docker pull` and run it with `docker run`, mounting their data folder with `-v`.
 
 - Each student has their own Docker Hub account and pushes to their own namespace.
-- Images are always built for `linux/amd64` (`docker build --platform linux/amd64`), so they run on Windows/WSL, Intel and Apple Silicon machines alike.
+- Images are built for the student's own platform (`docker build` without `--platform`), to keep the command simple. *Changed 2026-11-30; previously always `linux/amd64`.* If an Apple Silicon build fails on a classmate's Windows machine with `no matching manifest`, the student rebuilds with `--platform linux/amd64`. The CI push job builds on `ubuntu-latest`, which is amd64.
 - In Session 3, students push by hand. At home they **write the CI job themselves** that builds and pushes the image when a `v*` tag is pushed, using `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets. The template ships no such job. A reference solution lives only in the instructor notes.
 - The git tag stays: it ties each image to a commit. The package itself still goes to no package registry (PyPI and TestPyPI remain out, as in 0002).
 
@@ -23,7 +23,7 @@ ADR 0002's objections to PyPI apply less to Docker Hub:
 | Package names clash in one global index | Each image lives under its owner's namespace (`<user>/<package>`). |
 | Account, 2FA and publisher setup inside a 40-minute block | One account, created as Session 2 homework; the CI token is take-home work, not in-class. |
 
-Building only `linux/amd64` avoids the `no matching manifest` failure that an Apple Silicon build causes on a classmate's Windows machine. Macs run amd64 images under emulation, which is fast enough for the course's small CSV files.
+Building without `--platform` keeps the first build simple, at the cost of an occasional `no matching manifest` failure when an Apple Silicon student's image is pulled on a Windows machine; the fix is a rebuild with `--platform linux/amd64`. Images pushed by CI are amd64 and run everywhere (Macs run them under emulation).
 
 ## Alternatives considered
 
