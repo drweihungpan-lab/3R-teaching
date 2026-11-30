@@ -29,11 +29,11 @@ _Avoid_: Version, step, level
 ## Course repositories
 
 **Sandbox**:
-The one class-wide public repository where all students practise Git, with `main` protected and each group working under its own branch prefix. It also holds the device example. Nothing in it counts as final-project evidence.
+The one class-wide public repository that holds the session check-in issues, the device example, and starter files. Nothing in it counts as final-project evidence.
 _Avoid_: Practice repo, demo repo
 
 **Backend repo**:
-A group's single repository, started in Session 1 and holding its processing package from Session 2 onward. Public, and containing only synthetic or non-sensitive data.
+A group's single repository, generated from the course cookiecutter in Session 1 and holding its processing package for the rest of the course. Public, and containing only synthetic or non-sensitive data.
 _Avoid_: Group repo, project repo
 
 **Reference Backend repo**:

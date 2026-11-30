@@ -4,10 +4,11 @@ Students add tests to their Backend repo, switch on the commented-out `test-pyte
 
 ## Prepare before class
 
-- Every group needs its Session 2 Backend repo merged to `main` with the Release tagged. Fix any group that is behind during the first minutes.
+- Every group needs its Session 2 pull requests merged to `main`. Fix any group that is behind during the first minutes.
 - Rehearse the exercise on a freshly generated repo: switch on the job, add the validation and tests, run `make format` and `make test-all`, break one expected date, then restore it.
 - `make test-all` includes the `black` check, so students must run `make format` after typing the new tests; a failing formatting check is a common surprise.
-- Decide how you show the editor's comment toggle for YAML (VS Code `Ctrl+/` or `Cmd+/`). Leave the OPTIONAL release job commented.
+- Decide how you show the editor's comment toggle for YAML (VS Code `Ctrl+/` or `Cmd+/`). Leave the OPTIONAL release job commented: Releases are tagged by hand ([ADR 0002](../../docs/adr/0002-distribute-by-git-tag-not-registry.md)).
+- Rehearse the Release step (§5 of the exercise) on the Reference Backend repo: bump `__version__`, merge, `git tag v0.1.0`, push the tag, and install it from its git URL into a fresh venv. Show it at the end of the demonstration block; students do it at home.
 
 ## 170-minute run sheet
 
@@ -31,3 +32,4 @@ Students add tests to their Backend repo, switch on the commented-out `test-pyte
 - [ ] Switch on the job on a fresh generated repo; both checks pass.
 - [ ] The validation and its tests pass `make test-all`.
 - [ ] The failure and fix produce red then green on the same PR.
+- [ ] A tagged Release installs from its git URL into a fresh venv and its command runs.

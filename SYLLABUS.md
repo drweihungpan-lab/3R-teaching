@@ -11,8 +11,8 @@ The course uses four repositories (see [GLOSSARY.md](GLOSSARY.md) for the terms)
 | Repository | Owner | Role |
 | --- | --- | --- |
 | This repository (3R-teaching) | Instructor | Materials only: syllabus, slides, exercises, instructor notes, glossary, decisions |
-| **Sandbox** (`3R-sandbox`) | Instructor, class-wide | Session 1 Git practice, with `main` protected and a branch per group; also holds the device example's seven stage folders. Nothing in it counts as final-project evidence |
-| **Backend repo** | Each group, public | Created in Session 2 from the course cookiecutter; holds the group's package, command-line tool, tests, API and container setup |
+| **Sandbox** (`3R-sandbox`) | Instructor, class-wide | Session check-in issues, the device example's seven stage folders, and starter files. Nothing in it counts as final-project evidence |
+| **Backend repo** | Each group, public | Created in Session 1 from the course cookiecutter; holds the group's package, command-line tool, tests, API and container setup |
 | **Frontend repo** | Instructor | One generic CSV-upload page. Groups build it from a pinned release in their Compose file and do not fork it |
 
 ## Audience and workload
@@ -81,12 +81,11 @@ Students complete the [Session 0 guide](docs/session-0.md) at home: a GitHub acc
 
 **Duration:** 170 minutes
 
-**Core technologies:** Python 3.12, `venv`, `requirements.txt`, cookiecutter, Git clone and push.
+**Core technologies:** Python 3.12, cookiecutter, Git clone and push.
 
 ### Topics
 
-- Isolated virtual environments versus global package installations.
-- Declared dependencies: why notebooks fail when dependencies are not recorded.
+- Why notebooks fail: unrecorded dependencies, versions, and run order. Isolated environments are set up hands-on in Session 2.
 - Package structure: modules, metadata, entry points, and the standard Python layout.
 - Cookiecutter templates: generating a package structure from a template.
 - Git clone and push: putting your first package on GitHub as a public repository.
@@ -129,20 +128,20 @@ In your Backend repo, create one virtual environment, install the dependencies a
 
 **Duration:** 170 minutes
 
-**Core technologies:** pytest, fixtures, `pytest.approx`, GitHub Actions, semantic-release, git tags, `pip install git+`.
+**Core technologies:** pytest, fixtures, `pytest.approx`, GitHub Actions, git tags, `pip install git+`.
 
 ### Topics
 
 - Declared processing behavior and invalid-input handling as tests.
 - Shared test fixtures and explicit numerical tolerances.
 - Switching on the commented-out test job in the CI workflow; reading CI results.
-- A Release: after a pull request is approved and merged, CI creates the version tag with semantic-release, and anyone can install that pinned version with `pip install git+https://…@v0.1.0` ([decision record](docs/adr/0002-distribute-by-git-tag-not-registry.md)). PyPI and TestPyPI are discussed as what a mature package would use.
+- A Release: after a pull request is approved and merged, the group bumps the version, tags it (`git tag v0.1.0`), and anyone can install that pinned version with `pip install git+https://…@v0.1.0` ([decision record](docs/adr/0002-distribute-by-git-tag-not-registry.md)). Automating the tag with semantic-release, and PyPI and TestPyPI, are discussed as what a mature package would use.
 
 ### Guided practice
 
-Add tests to the group's Backend repo, switch on the pytest job, observe a controlled failing test turn CI red, fix it, and verify green. Finish the exercise at home (about 2 hours).
+Add tests to the group's Backend repo, switch on the pytest job, observe a controlled failing test turn CI red, fix it, and verify green. At home, tag the first Release and install it from its git URL into a fresh environment. Finish the exercise at home (about 2 hours).
 
-**Progress checkpoint:** passing local tests and passing CI in the Backend repo, plus visible review evidence.
+**Progress checkpoint:** passing local tests and passing CI in the Backend repo, visible review evidence, and a tagged Release that installs from its git URL.
 
 ## Session 4: FastAPI, containers, and service orchestration
 

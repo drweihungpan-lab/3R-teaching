@@ -8,7 +8,7 @@ Delivery and rehearsal notes for 20 statistics students in groups of three or fo
 
 - Collect the Session 0 check-ins first (see [Session 0 notes](session-0.md)). Every student needs Git, an SSH key connected to GitHub, Python 3.12, and a terminal; Windows students use WSL Ubuntu.
 - Verify that you have:
-  - The cookiecutter template at `https://github.com/drweihungpan-lab/3R-cookiecutter.git` (or your own fork of it).
+  - The cookiecutter template at `https://github.com/drweihungpan-lab/devops-python-package-template.git` (or your own fork of it).
   - The device-example folder in the Sandbox, with Stage 1 and Stage 2 READMEs readable.
   - A terminal ready to demonstrate: clone, cookiecutter, commit, push (you will not do this live; you will show the structure visually instead).
 - Ask students to decide on their Backend repo names in advance (or they can choose during the hands-on). Group naming convention: `3R-group-N-backend` or similar.
@@ -41,17 +41,17 @@ Slide titles are the actual Markdown headings. Each slide face carries speaker n
 **Setup phase (first 10 min of hands-on):**
 - Students create a blank GitHub repo. Remind them: empty, public, SSH clone URL.
 - SSH key check: `ssh -T git@github.com` should print a success message. If it fails, the student's key is not added to GitHub; help them do that (or tell them to add it and come back).
-- Template clone: `git clone https://github.com/drweihungpan-lab/3R-cookiecutter.git temp-template`.
+- Students clone their own empty repo first, then, inside it: `git clone https://github.com/drweihungpan-lab/devops-python-package-template.git temp-template`.
 
 **Generation phase (20 min):**
-- Running cookiecutter: `python -m cookiecutter .` (interactive) or with `--no-input` and defaults.
-- Students may ask: "What do I answer?" → Answer: "Use `my_backend` for the project name and your group name for author."
-- Generated folder structure appears. Students may lose it; have them `find . -name 'src' -type d` to locate it.
+- Running cookiecutter, from inside the repo folder: `python3.12 -m cookiecutter -f temp-template/package_template/ -o ..`. With `repo_name` equal to the folder name, the files land in the repo root.
+- Students may ask: "What do I answer?" → `package_name` and `module_name`: `my_backend` (underscores, no hyphens); `repo_name`: the exact GitHub repo name; `author`: the group name; `project_type`: `application` (the default, which adds the `Dockerfile`).
+- If the files land in a subfolder, `repo_name` did not match the folder name: delete the subfolder and generate again. `find . -name 'src' -type d` locates it.
 
 **Commit/push phase (25 min):**
-- In the generated folder: `git init`, `git add .`, `git commit`, `git remote add origin [SSH URL]`, `git branch -M main`, `git push -u origin main`.
+- In the repo folder: `rm -rf temp-template`, `git status`, `git add .`, `git commit`, `git push`. The repo was cloned, so `origin` and `main` are already set.
 - Common error: pushing to the template repo instead of their own. Check `git remote -v` to see where it's going.
-- Pushing from wrong directory: they're still in temp-template. Have them `cd my_backend` first.
+- Pushing from the wrong directory: they're still in `temp-template`. Have them `cd ..` first.
 
 **Verification (10 min buffer):**
 - Open GitHub and check: files there? Public? Commit shows the right files? Good.
@@ -73,15 +73,14 @@ Slide titles are the actual Markdown headings. Each slide face carries speaker n
 ## Session 1 to 2 transition
 
 By the end of Session 1, every student should have:
-- An isolated Python environment (venv) working.
 - A Backend repo on GitHub with the cookiecutter-generated package.
 - Pushed code to their repo (successfully).
 
 In Session 2, they will learn how to:
+- Set up one virtual environment per repo and reinstall after each change.
 - Create branches and open pull requests.
 - Review each other's code meaningfully.
 - Merge collaboratively.
-- Tag a Release and install it.
 
-The Backend repo they created today is their sandbox for all five sessions.
+Tagging and installing a Release comes in Session 3. The Backend repo they created today is their working repo for all five sessions; the Sandbox is only for check-ins and course files.
 
