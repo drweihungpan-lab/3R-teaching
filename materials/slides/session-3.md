@@ -1,213 +1,647 @@
-# Session 3: Tests and automated CI
+### 3R COURSE · SESSION 3
+# Session 3: Tests, CI, and a Release
 
-Protect the behavior you declared, and let GitHub check it for you.
+**Today:** Tests guard your code. CI runs them for you. A classmate runs your Release.
 
-- Write tests for expected results and for invalid input.
-- Switch on the test job already waiting in your CI workflow.
-- Read a red check, fix it, and see it turn green.
-
----
-
-## Our 170-minute agenda
-
-- 00–10: Back at the bubble tea shop; device example Stage 5.
-- 10–60: Explanation — what a test is, pytest, fixtures, tolerances, invalid input.
-- 60–70: Break — 10 minutes.
-- 70–130: Demonstration — add tests, switch on CI, a controlled failure.
-- 130–170: Hands-on — in your Backend repo.
-
-Finish the exercise at home (about 2 hours).
+```notes
+Today has two halves. Before the break: tests and CI, on the function you
+wrote in Session 2. After the break: Docker and your first Release. The day
+ends with a classmate pulling your image onto their machine and checking
+that it gives the same answer as yours.
+```
 
 ---
 
-## Back at the bubble tea shop
+### COURSE FORMAT
+## Today's Plan
 
-**A customer orders a tea with −20% sugar. What do you do?**
+1. **Why test:** unit and integration
+2. **pytest** and CI
+3. **Why CI fails**
+4. **Image and container**
+5. **Release** on Docker Hub
+6. **Hands-on** and the peer test
+
+```notes
+No timings on purpose. Everything happens in your own Backend repo, on the
+function you added in Session 2. Docker Desktop and a Docker Hub account
+were Session 2 homework: anyone without them pairs with a neighbour for the
+Docker part of the hands-on.
+```
 
 ---
 
-## Device example, Stage 5: tests and CI
+### ANALOGY
+## Back at the Bubble Tea Shop
 
-- Stage 4's package gains tests. One test pins the expected limit date for each device on the fixed synthetic data.
-- CI runs the tests on every push and pull request.
-- The same "cleanup" as last session (drop zero-count days) now arrives as a pull request:
+**A customer orders a tea with −20% sugar.**
+
+**What do you do?**
+
+```notes
+Ask 2–3 students. Steer toward: you refuse clearly ("sugar must be 0–100%")
+instead of making something odd. A shop that checks its orders before
+making them protects every customer. Tests do that for code: they state
+what is allowed and what must come out.
+```
+
+---
+
+### FAILURE MODES · STAGE 5
+## Stage 5: Tests and CI
 
 ```text
-FAILED test_limit_dates_are_pinned_for_the_fixed_synthetic_data
-3 failed, 3 passed   CI: red
+FAILED test_limit_dates_are_pinned
+3 failed, 3 passed     CI: red
 ```
 
-- The check catches exactly the bug that slipped through before. `main` stays green.
-- Stage 5 also runs from any folder: the data path no longer depends on where you stand.
-- Files: the `device-example` folder of the [Sandbox](https://github.com/drweihungpan-lab/3R-sandbox).
+The same "cleanup" from Stage 4 now arrives as a **pull request**.
+
+> [!TIP] **CI catches the bug before it reaches** `main`.
+
+```notes
+Device example, Stage 5 (the 3R-device-example repo, stage-5-tests-ci).
+Stage 4's package gains six tests; one pins the expected limit date for
+each device on the fixed synthetic data (DEV-A 2026-06-30, DEV-B 2026-04-01,
+DEV-C 2026-01-16). The "drop zero-count days" cleanup that silently changed
+the dates in Stage 4 now arrives as a pull request, and CI turns red on
+exactly that bug. main stays green.
+
+Show the demo branch demo/cleanup-drops-zero-days and its red PR in the
+Actions tab. Today you build the same guard around your own function.
+```
 
 ---
 
-## A test states what you expect
+### WHY TEST · 1 OF 2
+## Why Test? Expectations Written Down
 
-A test calls your code with a known input and checks the result.
+A test calls your code with a **known input** and checks the result.
+
+The expected value is written down **before** you run it.
+
+```notes
+A test is an expectation you wrote down in advance, from an independent
+source: a hand calculation, a value you checked once and pinned. If you
+copy the expected value from today's output without checking it, the test
+only proves the code still does what it does.
+
+Back to the shop: the recipe card says how much sugar; the test checks
+every cup against the card.
+```
+
+---
+
+### WHY TEST · 2 OF 2
+## Why Test? A Guard on `main`
+
+A passing test says **the behavior still holds.**
+
+It does **not** prove your statistics are right.
+
+> [!TIP] **Tests protect what you declared.**
+
+```notes
+Tests are about change: the next edit, the next library version, the next
+teammate. They catch a behavior that changed by accident. They cannot tell
+you whether the mean was the right statistic in the first place: that is
+your analysis, not the test's job. The final presentation asks you to show
+tests for the behavior you declared, not a correct model.
+```
+
+---
+
+### TESTING · UNIT
+## Unit Tests: One Function, Tiny Input
 
 ```python
-def test_limit_dates_are_pinned_for_the_fixed_synthetic_data():
-    assert predict_limit_dates(load_counts(DATA)) == EXPECTED_LIMIT_DATES
+def test_mean_daily_count_per_device(small_csv):
+    assert mean_daily_count(small_csv) == {
+        "A": pytest.approx(1.5),
+        "B": pytest.approx(10),
+    }
 ```
 
-- The expected values are written down in advance, from an independent source.
-- A passing test says the behavior still holds. It does not prove the statistics are right.
-- Test behavior callers can observe, not how the function is built inside.
+**One function.** An input small enough to **check by hand.**
+
+Fast, and points at one place.
+
+```notes
+small_csv is three rows: A has 1 and 2 (mean 1.5), B has 10. You can check
+the answer in your head; that is the point. A unit test calls one function
+directly, with no command line and no real data file. When it fails, you
+know exactly which function to open.
+
+Lives in tests/unit/.
+```
 
 ---
 
-## pytest finds and runs tests
+### TESTING · INTEGRATION
+## Integration Tests: The Whole Command
 
-- Files named `test_*.py` and functions named `test_*` are collected automatically.
-- `pytest` prints a dot per pass and an `F` per failure, then a summary.
-- A failing line shows the expected and actual values side by side.
-- Your repo has `tests/unit` and `tests/integration`; `make test-pytest` runs both.
+```python
+result = CliRunner().invoke(
+    device_analysis_cli, ["--input", str(DATA)]
+)
+assert result.exit_code == 0
+assert "175.00" in result.output
+```
+
+The **command, the reader and your function** together, as a user runs them.
+
+```notes
+An integration test runs several parts together: click parses --input, the
+CSV is read, the function runs, the output is printed. It catches what unit
+tests cannot: a renamed option, a wrong import in the CLI script, a
+formatting change.
+
+DATA is tests/data/counts.csv, a small synthetic file committed to the
+repo, found relative to the test file. Lives in tests/integration/.
+
+The template's two tests are both called hello_world tests and call the
+same function: they are not a real unit/integration pair. Today you replace
+them.
+```
+
+---
+
+### DISCUSSION PROMPT
+## Which One Fails?
+
+**Someone renames** `--input` **to** `--file`.
+
+**Which test turns red: unit, integration, or both?**
+
+```notes
+Ask the room. Answer: only the integration test. The function is
+unchanged, so the unit test stays green; the command line changed, so the
+integration test fails with "No such option: --input".
+
+Second question if time: someone changes the mean to a median. Both fail.
+Unit tests localise a bug; integration tests prove the pieces fit.
+```
+
+---
+
+### TOOLS · PYTEST
+## pytest Finds Your Tests
 
 ```bash
-pytest -q
-pytest tests/unit -k pinned
+make test-pytest
+pytest tests/unit -q
+pytest -k missing
+```
+
+Files `test_*.py`, functions `test_*`: **collected automatically.**
+
+A failure shows **expected and actual** side by side.
+
+```notes
+Your repo has tests/unit and tests/integration; make test-pytest runs both
+(the same command CI runs). -q is quiet: one dot per pass, F per failure.
+-k selects tests by name.
+
+Live on the Reference repo: switch on the test-pytest job, run
+make test-pytest, and show the ImportError: the template tests still import
+hello_world, which Session 2 replaced. A real failure: the tests describe
+code that no longer exists.
 ```
 
 ---
 
-## Fixtures provide reusable inputs
-
-A fixture builds an input once and hands it to every test that asks for it.
+### TOOLS · FIXTURES
+## Fixtures Build Inputs Once
 
 ```python
 @pytest.fixture
-def counts():
-    return load_counts(DATA)
-
-def test_pinned_dates(counts):
-    assert predict_limit_dates(counts) == EXPECTED_LIMIT_DATES
+def small_csv(tmp_path):
+    path = tmp_path / "counts.csv"
+    path.write_text("device_id,...")
+    return path
 ```
 
-- The test names the fixture as an argument; pytest supplies it.
-- Use `tmp_path` for files a test creates, so nothing leaks between tests.
+Name the fixture as an argument; **pytest supplies it.**
+
+`tmp_path` is a **fresh folder** per test.
+
+```notes
+Any test that has small_csv as a parameter receives the path. tmp_path is
+itself a built-in fixture: a new empty folder for each test, deleted
+later, so tests never share or leave behind files.
+
+The full fixture is in the exercise, section 1.
+```
 
 ---
 
-## Declare exact and approximate agreement
-
-- Exact: identifiers, dates, order, counts, and copied baselines.
-- Approximate: only calculated decimals such as means.
+### TOOLS · TOLERANCE
+## Exact or Approximate?
 
 ```python
-assert mean == pytest.approx(210, rel=0.02)
+assert means["A"] == pytest.approx(1.5)
 ```
 
-- `rel=0.02` allows a 2% difference. Say why that is acceptable in a comment or the test name.
-- The limit dates in this course are whole days, so they are compared exactly.
-- This is an engineering rule, not a statistical threshold.
+**Exact:** device names, counts, dates, order.
+
+**Approximate:** calculated decimals, such as means.
+
+> [!TIP] **Say which, and why.**
+
+```notes
+Floating-point arithmetic can differ in the last digits between machines
+and library versions. 0.1 + 0.2 == 0.3 is False in Python. pytest.approx
+allows a tiny relative difference (1e-6 by default); rel=0.02 would allow
+2%. Whatever you choose, say why in the test name or a comment.
+
+This is an engineering rule, not a statistical threshold. The device
+example's limit dates are whole days: compared exactly.
+```
 
 ---
 
-## Invalid input must fail clearly
-
-Test the bad cases as deliberately as the good ones.
+### TOOLS · INVALID INPUT
+## Invalid Input Must Fail Clearly
 
 ```python
-def test_negative_count_is_rejected(tmp_path):
-    bad = tmp_path / "bad.csv"
-    bad.write_text("device_id,date,daily_count\nDEV-A,2025-01-01,-5\n")
-    with pytest.raises(ValueError, match="negative"):
-        load_counts(bad)
+with pytest.raises(ValueError, match="daily_count"):
+    mean_daily_count(bad)
 ```
 
-- The error message should say what is wrong and where.
-- The command-line tool turns the error into a readable message, not a stack trace.
+Test the **bad cases** as deliberately as the good ones.
+
+The message says **what is wrong.**
+
+```notes
+The −20% sugar order. bad is a CSV without a daily_count column. Without a
+check, pandas raises a KeyError deep inside; with one line in your
+function, the user reads "counts.csv has no daily_count column".
+
+The code to add is in the exercise:
+    if "daily_count" not in counts.columns:
+        raise ValueError(f"{path} has no daily_count column")
+```
 
 ---
 
-## Connect checks to the course's three Rs
-
-- Repeatability: agreement across runs under the same conditions.
-- Replicability: agreement under slightly different conditions, such as a Release installed on another machine, or local versus Docker.
-- Reproducibility: agreement under very different conditions, such as an independent simulation; conceptual here.
-- Passing CI alone does not compare local and Docker outputs. Session 4 does that.
-
-Read the [glossary](../../GLOSSARY.md) for the definitions.
-
----
-
-## Switch on the test job
-
-Open `.github/workflows/github_actions.yml`. The `test-pytest` job is commented out with `# `.
-
-- Select its lines and toggle the comment in your editor (`Ctrl+/` or `Cmd+/`).
-- Leave the OPTIONAL release job commented.
-- Commit and push on a branch; the pull request now shows two checks.
+### CONTINUOUS INTEGRATION
+## What CI Needs
 
 ```text
-test-formatting-linting   passes
-test-pytest               passes
+on: push            → when
+runs-on: ubuntu     → a fresh machine
+checkout            → your committed files
+setup-python        → Python
+make install-test   → your dependencies
+make test-pytest    → your tests
+```
+
+**Everything** the tests need must be **in the repo.**
+
+```notes
+Open .github/workflows/github_actions.yml and read it top to bottom. CI is
+a brand-new Ubuntu machine for every push. It has nothing from your laptop:
+no venv, no data folder next to the repo, no uncommitted file. It gets only
+what is committed and what the workflow installs.
+
+The test-pytest job is commented out with "# ". Select its lines and toggle
+the comment (Ctrl+/ or Cmd+/). Leave the OPTIONAL release job commented.
 ```
 
 ---
 
-## Reporting a check is different from requiring it
+### FAILURE MODES · CI
+## Why CI Fails (1/2)
 
-A green check reports one commit's result. A repository rule can *require* it before merging.
+1. **A real failure:** the code broke a test.
+2. **Lint:** forgot `make format`.
 
-- Look at the merge box: does it block when a check fails?
-- Required checks and approvals are set in the repository's branch protection settings.
-- Check the latest commit: new commits start new check runs.
+> [!TIP] **Read the log of the latest commit.**
 
-See GitHub's [protected branches guide](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
+```notes
+These two are CI doing its job. A real failure: read the assertion, fix the
+code or the test. Lint: the test-formatting-linting job runs isort, black,
+flake8 and pylint; run make format and make test-all before pushing.
+
+New commits start new runs: always open the checks of the latest commit,
+not an old red run.
+```
 
 ---
 
-## Demo: add a validation and its test
+### FAILURE MODES · WORKS LOCALLY
+## Why CI Fails (2/2): "Works on My Machine"
 
-In `src/<package>/model.py`, `load_counts` rejects a negative `daily_count`:
+3. **A file not committed:** `tests/data/counts.csv`.
+4. **A missing requirement:** pandas not in `setup.cfg`.
+5. **A path outside the repo:** `../3R-device-example/…`
 
-```python
-if (counts["daily_count"] < 0).any():
-    raise ValueError(f"{path} has negative daily_count values")
+```notes
+Each of these passes on your laptop and fails in CI, because CI is a fresh
+machine:
+3. git status before you push; untracked files are not in CI.
+4. Installed by hand in your venv, but not declared: ModuleNotFoundError.
+   Add it to install_requires and make update-requirements.
+5. Your laptop has the 3R-device-example folder next to the repo; CI does
+   not: FileNotFoundError. Commit a small synthetic copy under tests/data.
+
+Demo the prepared path failure now.
+
+This is replicability again: CI is the first "slightly different machine".
 ```
 
-Add the test from the earlier slide, then run:
+---
+
+### SECURITY & PRIVACY RULE
+## Secrets Stay Out of the Repo
+
+> [!CAUTION] **Never commit** a password or token. Your repo is public.
+
+CI reads secrets from **repository settings**, not from files.
+
+```notes
+Today you log in to Docker Hub by hand. At home you will write a CI job
+that logs in for you; it reads DOCKERHUB_USERNAME and DOCKERHUB_TOKEN from
+Settings → Secrets and variables → Actions. A token committed to a public
+repo is found by bots within minutes: revoke it immediately if it happens.
+```
+
+---
+
+### TOOLS · DOCKER
+## Image and Container
+
+```text
+Dockerfile  → recipe card
+image       → sealed cup, ready to hand over
+container   → the tea being drunk
+```
+
+**Build once, run anywhere** Docker runs.
+
+```notes
+Back to the shop. The Dockerfile is the recipe. docker build follows it
+once and seals the result into an image: Python, your dependencies and your
+package, frozen. docker run starts a container from the image: a running
+copy that disappears when it stops (--rm).
+
+The venv froze your packages on one laptop. The image freezes the Python
+too, and travels.
+```
+
+---
+
+### TEMPLATE ANATOMY · DOCKERFILE
+## Read the Template's Dockerfile
+
+```text
+FROM python:3.10-slim
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY setup.cfg pyproject.toml ./
+COPY src src/
+RUN pip install .
+ENTRYPOINT ["device_analysis"]
+```
+
+The **same install order** as your venv.
+
+`ENTRYPOINT` is **your command.**
+
+```notes
+You do not write a Dockerfile today: the template already has one. Read it
+line by line. It installs exactly as you did in Session 2: pinned
+requirements first, then the package. That is why we used pip install .
+without -e.
+
+ENTRYPOINT means: running the container runs your command. Anything after
+the image name in docker run is passed to it as arguments, like --input.
+```
+
+---
+
+### TOOLS · DOCKER BUILD
+## `docker build`
 
 ```bash
-make format
-make test-all
+docker build --platform linux/amd64 \
+  -t <user>/device_analysis:0.1.0 .
+docker run --rm <user>/device_analysis:0.1.0 --help
+```
+
+`-t` names the image: **user / package : version.**
+
+Lowercase only.
+
+```notes
+Run it live on the Reference repo. The final "." is the build context: the
+folder Docker reads the Dockerfile and files from. .dockerignore keeps
+tests/ and build files out.
+
+The name has three parts: your Docker Hub username, the package, and the
+version. Image names must be lowercase, or you get "repository name must be
+lowercase".
 ```
 
 ---
 
-## Demo: a controlled failure
+### TECH DECISIONS · PLATFORM
+## Why `linux/amd64`?
 
-Change one expected date in a test, for example `date(2026, 4, 1)` to `date(2026, 4, 2)`, and push.
+Apple Silicon builds `arm64` by default.
+
+A Windows classmate then gets `no matching manifest`.
+
+> [!TIP] **Always build** `--platform linux/amd64` **in this course.**
+
+```notes
+Images are built for one CPU architecture. An M-series Mac builds arm64
+unless told otherwise; most Windows and Intel machines run amd64. Building
+amd64 everywhere means every classmate can run every image. Macs run amd64
+images under emulation: slower, but fine for our small CSV files.
+
+A mature image is multi-architecture (one name, several platforms): see the
+optional slide at the end. Decision recorded in ADR 0003.
+```
+
+---
+
+### TOOLS · DOCKER RUN
+## `docker run -v`: Give It Your Data
+
+```bash
+cd 3R-device-example
+docker run --rm -v "$PWD/data:/data" \
+  <user>/device_analysis:0.1.0 \
+  --input /data/device_counts.csv
+```
+
+The container **cannot see your files.**
+
+`-v` mounts a folder: **yours : inside.**
+
+```notes
+Left of the colon: a folder on your machine. Right: where it appears inside
+the container. The command inside the container reads /data/..., not your
+laptop path. Run it from the folder that contains data/.
+
+Expected on the shared data: DEV-A 174.00, DEV-B 209.94, DEV-C 254.77.
+--rm removes the stopped container afterwards.
+```
+
+---
+
+### RELEASE · VERSION
+## One Version, Three Places
 
 ```text
-FAILED tests/unit/test_model.py::test_limit_dates_are_pinned_for_the_fixed_synthetic_data
-{'DEV-B': date(2026, 4, 1)} != {'DEV-B': date(2026, 4, 2)}
+__version__ = "0.1.0"     → the code
+git tag v0.1.0            → the commit
+<user>/pkg:0.1.0          → the image
 ```
 
-- The pull request shows the red check; the log shows the same message.
-- Restore the date, push again, and the check turns green.
+> [!TIP] **One number ties code, commit and image together.**
+
+```notes
+A Release in this course: one version number, shared by the git tag and the
+Docker Hub image tag (GLOSSARY.md, ADR 0003). Bump __version__ in a PR,
+merge it, tag the merged commit on main, push the tag, then build and push
+the image with the same number.
+
+Anyone who pulls :0.1.0 gets identical code, Python and dependencies.
+Never reuse a version for different code: bump it.
+```
 
 ---
 
-## Hands-on: 40 minutes
+### RELEASE · PUSH
+## Push to Docker Hub
 
-- 10 minutes: switch on the test job in a branch, open a pull request, see both checks.
-- 15 minutes: add the validation and its test, plus one fixture test of your own.
-- 10 minutes: the controlled failure — break, read the red check, fix.
-- 5 minutes: request a teammate's review and record the CI link.
+```bash
+docker login
+docker push <user>/device_analysis:0.1.0
+```
 
-Use [the exercise](../exercises/session-3.md) when stuck.
+Your image now has a **public page** on Docker Hub.
+
+> [!CAUTION] **Synthetic data only.** Images are public.
+
+```notes
+docker login asks for your Docker Hub username and password (or a token).
+docker push uploads the layers; the first push creates the repository,
+public by default.
+
+Show the Docker Hub page: hub.docker.com/r/<user>/device_analysis, with the
+tag 0.1.0. Unlike PyPI, you can delete or overwrite a tag, and the name is
+under your own namespace, so nobody clashes.
+```
 
 ---
 
-## Checkpoint and next step
+### EXAMPLE · LIVE DEMO
+## Demo: A Classmate Pulls It
 
-Today's checkpoint: passing local tests and passing CI in the Backend repo, with a review on the pull request.
+```bash
+docker pull <user>/device_analysis:0.1.0
+docker run --rm -v "$PWD/data:/data" \
+  <user>/device_analysis:0.1.0 \
+  --input /data/device_counts.csv
+```
 
-- Finish the exercise at home (about 2 hours).
-- Next session: put an API in front of the same function, containerize it, and run it with the supplied frontend.
+**Their machine. My Release. Same three means?**
 
-See the [syllabus](../../SYLLABUS.md).
+```notes
+Ask a volunteer (ideally on Windows/WSL if you are on a Mac) to pull your
+image and run it on their copy of the shared data. They read the three
+means aloud; compare with the README. Same Release, different machine,
+same result: replicability.
+```
+
+---
+
+### THE THREE RS
+## The Peer Test Is Replicability
+
+1. **Repeatability:** your image, twice, your laptop.
+2. **Replicability:** your image, **your partner's** laptop.
+3. **Reproducibility:** an independent re-implementation. Not today.
+
+```notes
+Course definitions from GLOSSARY.md. In the hands-on you test an assigned
+partner's image and post evidence in the Sandbox's Session 3 check-in
+issue: the exact command, the output, and match or no match.
+
+A "no match" is a finding, not a failure: what differs? A different tag, a
+stale local build, a change that was never pushed?
+```
+
+---
+
+### OPTIONAL · MATURE PATH
+## Optional: What a Mature Release Adds
+
+**PyPI:** `pip install` by name.
+
+**Multi-arch:** one image, several CPUs.
+
+**A git tag:** `pip install git+…@v0.1.0`, without Docker.
+
+```notes
+Not done in this course; know they exist.
+- PyPI: a public, permanent package index. Names clash and uploads cannot
+  be reused, which is why we do not publish student packages there
+  (ADR 0002, 0003).
+- Multi-arch: docker buildx with several --platform values builds one name
+  for amd64 and arm64.
+- pip install "git+https://github.com/OWNER/REPO.git@v0.1.0" installs the
+  tagged code straight from GitHub, without an image: still useful, but
+  you bring your own Python.
+```
+
+---
+
+### HANDS-ON
+## Hands-On
+
+1. **Tests:** switch on `test-pytest`; one unit, one integration test; PR.
+2. **Red, then green.**
+3. **Release:** build, tag, push `0.1.0`.
+4. **Peer test:** your partner's image.
+
+[Exercise](../exercises/session-3.md) steps.
+
+```notes
+60 minutes: tests and PR (20), red then green (10), build/tag/push (20),
+peer test (10). The peer test may finish at home. Pairs are in the pinned
+Session 3 check-in issue; post command, output and match there.
+
+COMMON PROBLEMS:
+  - YAML indentation broken after toggling comments
+  - Forgot make format: the linting check is red
+  - tests/data/counts.csv not committed: green locally, red in CI
+  - Capital letters in the image name
+  - "denied" on push: not logged in, or the tag does not start with your
+    own username
+  - docker: command not found in WSL: switch on WSL integration
+```
+
+---
+
+### NEXT SESSION
+## Prepare for Session 4
+
+**At home:** write the CI job that pushes your image on a `v*` tag. Release `v0.1.1`.
+
+**Next:** the same image runs an API.
+
+```notes
+The exercise is finished at home (about 2 hours), before Session 4. Section
+5: create a Docker Hub token, add DOCKERHUB_USERNAME and DOCKERHUB_TOKEN as
+repository secrets, and write the workflow yourself from the docker/login-
+action and docker/build-push-action documentation. Release v0.1.1 through
+it, and ask your partner to re-test.
+
+Session 4: one image, two commands. Compose runs the same image as a
+FastAPI service next to the Frontend repo's page, and v0.2.0 goes out
+through your own CI job.
+```

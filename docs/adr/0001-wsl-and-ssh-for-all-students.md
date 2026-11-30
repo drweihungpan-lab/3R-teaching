@@ -11,7 +11,7 @@ Students set both up in [Session 0](../session-0.md), a self-paced step before S
 
 ## Why
 
-Most students have never used a terminal. If three setups coexist (Mac Terminal, PowerShell, Git Bash), every exercise, slide and homework needs variants, and a failure cannot be diagnosed without first asking which setup the student has. With WSL, a Windows student types exactly the commands a Mac student types, and the materials, the instructor's demonstrations and later Docker work (Session 4, Docker Desktop's WSL backend) all describe one environment.
+Most students have never used a terminal. If three setups coexist (Mac Terminal, PowerShell, Git Bash), every exercise, slide and homework needs variants, and a failure cannot be diagnosed without first asking which setup the student has. With WSL, a Windows student types exactly the commands a Mac student types, and the materials, the instructor's demonstrations and later Docker work (from Session 3, with Docker Desktop's WSL backend installed as Session 2 homework) all describe one environment.
 
 SSH asks the student for one setup, once. HTTPS requires creating and storing a personal access token, which expires, is easy to paste into the wrong place, and produces confusing authentication errors during the course. An SSH key is created once and then works without further prompts.
 

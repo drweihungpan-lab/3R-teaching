@@ -1,111 +1,235 @@
-# Session 3 guided practice: tests and automated CI
+# Session 3 guided practice: tests, CI, and a Docker Hub Release
 
-Spend about 40 minutes in your group of three or four, in your **Backend repo**. You will switch on the test job in CI, add a validation with tests, and watch a controlled failing test turn CI red and green again. This is preparation for the final presentation, not a separate submission; rotate roles so every student authors a PR and reviews a teammate's.
+Start in class (60 minutes) and finish at home (about 2 hours). Everything happens in **your own Backend repo**, on the package you extended in Session 2. You will switch on the test job, write one unit test and one integration test, watch CI turn red and green, push your first Release to Docker Hub, and test a partner's image on your machine.
+
+**Deadline:** the CI push job green on `v0.1.1`, and your partner's re-test posted, **before Session 4 starts**.
+
+The [Reference Backend repo](https://github.com/drweihungpan-lab/device_analysis_demo) shows each step first. Replace `device_analysis` with your own `package_name`, `mean_daily_count` with your own function, and `<user>` with your Docker Hub username.
 
 ## Before you start
 
-Be in your Backend repo with the `.venv` from Session 2 active and `main` up to date:
+You need the Session 2 homework done: your PR merged, and `docker run hello-world` working.
 
 ```bash
+cd YOUR-BACKEND-REPO
 git switch main
-git pull --ff-only origin main
+git pull
+source .venv/bin/activate
 make install-dev
-git switch -c session-3/your-name-tests
+git switch -c feature/tests
 ```
 
-`make install-dev` (from Session 2) is the **editable** install with the test tools: from now on, code changes apply without reinstalling.
+`make install-dev` is the **editable** install with the test tools: from now on, code changes apply without reinstalling.
 
-| Time | Activity | Checkpoint |
+> Your repo and your image are public. Any data in them must be **synthetic**: never real data, personal information, or secrets.
+
+| When | Activity | Checkpoint |
 | --- | --- | --- |
-| 0–10 min | Switch on the test job, push, open a PR | Two checks appear on the PR |
-| 10–25 min | Add a validation and tests | `make test-all` passes locally |
-| 25–35 min | Controlled failure | A red check, then a green one |
-| 35–40 min | Review and record | A teammate's review, CI link noted |
-| At home | Tag a Release and install it | The Release installs from its git URL |
+| In class, 20 min | 1. Switch on the test job; one unit and one integration test; PR | `make test-all` passes; two green checks on the PR |
+| In class, 10 min | 2. A controlled red, then green | A red check, then a green one on the same PR |
+| In class, 20 min | 3. Build, tag, and push `0.1.0` | Your image is on Docker Hub |
+| In class or at home, 10 min | 4. Test your partner's image | Command, output and match posted |
+| At home | 5. Write the CI push job; release `v0.1.1` | Green job; `0.1.1` on Docker Hub; partner re-tests |
 
-## 1. Switch on the test job — 10 minutes
+## 1. Switch on the test job and write two tests — 20 minutes
 
-Open `.github/workflows/github_actions.yml`. Find the `test-pytest` job, commented out with `# `. Select its lines and toggle the comment in your editor. Leave the OPTIONAL release job commented. Check the YAML spacing is unchanged, then:
+### Switch it on
+
+Open `.github/workflows/github_actions.yml`. The `test-pytest` job is commented out with `# `. Select its lines and toggle the comment in your editor (`Ctrl+/` or `Cmd+/`). Leave the OPTIONAL release job commented. Check that the indentation is unchanged.
+
+Run the tests locally before you push:
 
 ```bash
-git add .github/workflows/github_actions.yml
-git commit -m "Switch on the pytest job"
-git push -u origin session-3/your-name-tests
+make test-pytest
 ```
 
-Open a PR. It now shows two checks: **test-formatting-linting** and **test-pytest**. Both should pass because the supplied tests already exist.
+If you replaced `hello_world` in Session 2, both template tests now fail with `ImportError: cannot import name 'hello_world'`. That is a **real failure**: the tests still describe code that no longer exists. Replace them with the two tests below.
 
-## 2. Add a validation and tests — 15 minutes
+### A unit test: one function, a tiny hand-made input
 
-In `src/<package>/model.py`, make `load_counts` reject a negative `daily_count`. After the missing-column check add:
-
-```python
-    if (counts["daily_count"] < 0).any():
-        raise ValueError(f"{label} has negative daily_count values")
-```
-
-In `tests/unit/test_model.py` add a fixture, a test that uses it, an approximate comparison, and an invalid-input test:
+A unit test calls **one function** directly, with an input small enough to check by hand. In `tests/unit/test_device_analysis.py`:
 
 ```python
+import pytest
+
+from device_analysis.device_analysis import mean_daily_count
+
+
 @pytest.fixture
-def counts():
-    return load_counts(DATA)
+def small_csv(tmp_path):
+    path = tmp_path / "counts.csv"
+    path.write_text(
+        "device_id,date,daily_count\n"
+        "A,2025-01-01,1\n"
+        "A,2025-01-02,2\n"
+        "B,2025-01-01,10\n",
+        encoding="utf-8",
+    )
+    return path
 
 
-def test_mean_daily_count_of_device_b_is_close_to_210(counts):
-    mean = counts.loc[counts["device_id"] == "DEV-B", "daily_count"].mean()
-    assert mean == pytest.approx(210, rel=0.02)
+def test_mean_daily_count_per_device(small_csv):
+    assert mean_daily_count(small_csv) == {
+        "A": pytest.approx(1.5),
+        "B": pytest.approx(10),
+    }
 
 
-def test_negative_count_is_rejected(tmp_path):
+def test_missing_daily_count_column_is_rejected(tmp_path):
     bad = tmp_path / "bad.csv"
-    bad.write_text("device_id,date,daily_count\nDEV-A,2025-01-01,-5\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="negative"):
-        load_counts(bad)
+    bad.write_text("device_id,date\nA,2025-01-01\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="daily_count"):
+        mean_daily_count(bad)
 ```
 
-Then format and check everything:
+The fixture `small_csv` builds the input once; any test that names it as an argument receives it. `tmp_path` is a fresh folder per test, so nothing leaks between tests.
+
+The second test needs your function to **fail clearly** on bad input. Add a check right after reading the CSV:
+
+```python
+    if "daily_count" not in counts.columns:
+        raise ValueError(f"{path} has no daily_count column")
+```
+
+### An integration test: the whole command, on a committed file
+
+An integration test runs **several parts together**: here the command-line tool, the CSV reader and your function, exactly as a user calls them. It needs a data file that CI can see, so commit a small **synthetic** CSV to `tests/data/counts.csv` (the first few rows of `device_counts.csv` are fine):
+
+```text
+device_id,date,daily_count
+DEV-A,2025-01-01,170
+DEV-A,2025-01-02,180
+DEV-B,2025-01-01,200
+DEV-B,2025-01-02,220
+```
+
+In `tests/integration/test_device_analysis_integration.py`:
+
+```python
+from pathlib import Path
+
+from click.testing import CliRunner
+
+from device_analysis.scripts.device_analysis_script import device_analysis_cli
+
+DATA = Path(__file__).parent.parent / "data" / "counts.csv"
+
+
+def test_command_prints_the_mean_per_device():
+    result = CliRunner().invoke(device_analysis_cli, ["--input", str(DATA)])
+    assert result.exit_code == 0
+    assert "DEV-A" in result.output
+    assert "175.00" in result.output
+    assert "210.00" in result.output
+```
+
+`DATA` is built from the test file's own location, so the test works from any folder and on the CI machine. A path like `../3R-device-example/data/device_counts.csv` would pass on your laptop and fail in CI, which has no such folder.
+
+### Check, commit, open the PR
 
 ```bash
 make format
 make test-all
+git add .github/ src/ tests/
+git commit -m "Switch on pytest; add unit and integration tests"
+git push -u origin feature/tests
 ```
 
-Commit and push. Why is the mean compared with a tolerance, while the limit dates are compared exactly? Explain it to a teammate.
+`make test-all` runs the linters as well as pytest, so run `make format` first. Open a PR. It shows two checks, **test-formatting-linting** and **test-pytest**; wait until both are green.
 
-## 3. A controlled failure — 10 minutes
+Why is the mean compared with `pytest.approx` while the device names are compared exactly? Explain it to your neighbour.
 
-In the pinned-dates test, change one expected date, for example `date(2026, 4, 1)` to `date(2026, 4, 2)`. Push and open the failing check on the PR. Find the line that shows the expected and actual dates. Restore the date, push again, and confirm the check turns green on the latest commit.
+## 2. A controlled red, then green — 10 minutes
 
-## 4. Review and record — 5 minutes
+In the integration test, change `"175.00"` to `"176.00"`. Commit and push. On the PR, open the red **test-pytest** check, find the failing line, and read the output it printed. Restore the value, push again, and confirm the check turns green **on the latest commit**. Ask a classmate to review and approve the PR, then merge it and pull `main`.
 
-Ask a teammate to review the PR with a specific comment about the tests or clarity. Record the PR and the green CI run link in your group README. Merge after approval.
+## 3. Build, tag, and push your first Release — 20 minutes
 
-## 5. Tag a Release and install it — at home
+A **Release** is one version number shared by a git tag and a Docker Hub image tag ([ADR 0003](../../docs/adr/0003-release-a-docker-image-on-docker-hub.md)). Anyone who pulls that image gets identical code, Python and dependencies.
 
-A Release is a version fixed by a git tag, so anyone who installs that tag gets identical code ([ADR 0002](../../docs/adr/0002-distribute-by-git-tag-not-registry.md)). One person per group does this, after the PR above is merged.
-
-1. On a new branch, set the version in `src/<package>/__init__.py` to `__version__ = "0.1.0"`. Commit, push, open a PR, and merge it after a teammate's approval.
+1. On a branch, set the version in `src/device_analysis/__init__.py` to `__version__ = "0.1.0"`. Commit, push, open a PR, and merge it after approval.
 2. Tag the merged commit on `main` and push the tag:
 
    ```bash
    git switch main
-   git pull --ff-only origin main
+   git pull
    git tag v0.1.0
    git push origin v0.1.0
    ```
 
-3. Every group member installs the Release into a fresh environment **outside** the repo and runs the command:
+3. Read the template's `Dockerfile` before you build: it installs `requirements.txt`, then the package, and its `ENTRYPOINT` is your command. Then build, run, log in, and push:
 
    ```bash
-   cd ~
-   python3.12 -m venv release-check
-   release-check/bin/pip install "git+https://github.com/OWNER/REPO.git@v0.1.0"
-   release-check/bin/<package> --help
+   docker build --platform linux/amd64 -t <user>/device_analysis:0.1.0 .
+   docker run --rm <user>/device_analysis:0.1.0 --help
+   docker login
+   docker push <user>/device_analysis:0.1.0
    ```
 
-Replace `OWNER/REPO` and `<package>` with your own. Record the tag and the install command in your group README. Leave the OPTIONAL release job in the CI workflow commented: tags are made by hand in this course.
+   `--platform linux/amd64` makes the image run on every classmate's machine, Windows or Mac. Docker image names must be **lowercase**.
+
+4. Run your own image on the shared data. From the folder that contains `3R-device-example`:
+
+   ```bash
+   cd 3R-device-example
+   docker run --rm -v "$PWD/data:/data" <user>/device_analysis:0.1.0 --input /data/device_counts.csv
+   ```
+
+   `-v` mounts your `data` folder into the container as `/data`; the container cannot see your files otherwise.
+
+5. Add a **Release** section to your repo's README: the `docker run` command above and the output you expect. Open `https://hub.docker.com/r/<user>/device_analysis` and check the tag `0.1.0` is there.
+
+| Symptom | Fix |
+| --- | --- |
+| `invalid reference format: repository name must be lowercase` | Use a lowercase username and package name in the tag. |
+| `denied: requested access to the resource is denied` | Run `docker login`; the tag must start with **your** Docker Hub username. |
+| `Cannot connect to the Docker daemon` | Start Docker Desktop and wait for **Engine running**. |
+| `no such file or directory` for `/data/...` | Run from the folder that contains `data/`, and pass `/data/...`, not your laptop path. |
+
+## 4. Test your partner's image — 10 minutes
+
+Your instructor assigns you a partner. Find their Docker Hub username in the Session 2 check-in issue and the expected output in their README. On **your** machine:
+
+```bash
+cd 3R-device-example
+docker pull <partner>/<package>:0.1.0
+docker run --rm -v "$PWD/data:/data" <partner>/<package>:0.1.0 --input /data/device_counts.csv
+```
+
+Compare the output with your partner's README. In the Sandbox's **Session 3 check-in** issue, post one comment with:
+
+- the exact command you ran,
+- the output,
+- **match** or **no match**, and what differs.
+
+This is replicability: the same Release, on a different machine, gives the same result. If time runs out in class, finish this step at home.
+
+## 5. Write the CI push job — at home
+
+So far you pushed the image by hand. Now write a CI job that builds and pushes it **whenever you push a `v*` tag**. The template does not ship this job; you write it yourself from the documentation.
+
+1. On Docker Hub, open **Account settings → Personal access tokens** and create a token with **Read & Write** access.
+2. In your GitHub repo, open **Settings → Secrets and variables → Actions** and add two repository secrets: `DOCKERHUB_USERNAME` (your username) and `DOCKERHUB_TOKEN` (the token). Never put the token in a file.
+3. Create a new workflow file, for example `.github/workflows/release.yml`. Hints:
+   - Trigger: `on: push: tags: ['v*']`.
+   - Log in with [`docker/login-action`](https://github.com/docker/login-action), reading the two secrets as `${{ secrets.DOCKERHUB_USERNAME }}` and `${{ secrets.DOCKERHUB_TOKEN }}`.
+   - Build and push with [`docker/build-push-action`](https://github.com/docker/build-push-action): `push: true`, `platforms: linux/amd64`, and a tag such as `<user>/device_analysis:0.1.1`.
+   - The tag name without the `v` is available from `github.ref_name`; image names must be lowercase.
+4. Release `0.1.1` through CI: bump `__version__` to `0.1.1` in a PR, merge it, then `git tag v0.1.1` and `git push origin v0.1.1`. Open the **Actions** tab and read the run. If it is red, read the log, fix the workflow in a new PR, and push a new tag (`v0.1.2`).
+5. When `0.1.1` is on Docker Hub, ask your partner to re-run §4 with the new tag and post the result in the check-in issue.
+
+| Symptom | Fix |
+| --- | --- |
+| The workflow does not start | You pushed a branch, not a tag; or the trigger is not `tags: ['v*']`. |
+| `Username and password required` | A secret name in the workflow does not match the one in Settings. |
+| `unauthorized: incorrect username or password` | The token was copied wrongly or has only Read access; create a new one. |
+| `repository name must be lowercase` | Lowercase the tag in the workflow. |
 
 ## Checkpoint
 
-Passing local tests and passing CI in your Backend repo, with a review on the PR, and a tagged Release that installs from its git URL. Finish the exercise at home (about 2 hours).
+Before Session 4 starts:
+
+- Your PR with the unit and integration tests is approved and merged, and both checks are green on `main`.
+- `<user>/<package>:0.1.0` is on Docker Hub, and your README says how to run it and what it prints.
+- You posted your partner's command, output and match in the Session 3 check-in issue, and they posted yours.
+- Your CI push job is green on `v0.1.1`, and your partner re-tested `0.1.1`.

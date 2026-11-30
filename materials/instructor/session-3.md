@@ -1,35 +1,104 @@
-# Session 3 instructor notes: tests and automated CI
+# Session 3 instructor notes: tests, CI, and a Docker Hub Release
 
-Students add tests to their Backend repo, switch on the commented-out `test-pytest` job, and watch a controlled failing test turn CI red and green. Use the [slides](../slides/session-3.md), [guided exercise](../exercises/session-3.md), and the [glossary](../../GLOSSARY.md).
+Students switch on the commented-out `test-pytest` job, write one unit and one integration test for the function they added in Session 2, watch CI turn red and green, push their first Release as a Docker image, and test an assigned partner's image. At home they write the CI push job themselves. Use the [slides](../slides/session-3.md), [guided exercise](../exercises/session-3.md), the [glossary](../../GLOSSARY.md) and [ADR 0003](../../docs/adr/0003-release-a-docker-image-on-docker-hub.md).
 
 ## Prepare before class
 
-- Every group needs its Session 2 pull requests merged to `main`. Fix any group that is behind during the first minutes.
-- Rehearse the exercise on a freshly generated repo: switch on the job, add the validation and tests, run `make format` and `make test-all`, break one expected date, then restore it.
-- `make test-all` includes the `black` check, so students must run `make format` after typing the new tests; a failing formatting check is a common surprise.
-- Decide how you show the editor's comment toggle for YAML (VS Code `Ctrl+/` or `Cmd+/`). Leave the OPTIONAL release job commented: Releases are tagged by hand ([ADR 0002](../../docs/adr/0002-distribute-by-git-tag-not-registry.md)).
-- Rehearse the Release step (§5 of the exercise) on the Reference Backend repo: bump `__version__`, merge, `git tag v0.1.0`, push the tag, and install it from its git URL into a fresh venv. Show it at the end of the demonstration block; students do it at home.
+- Check the Session 2 check-in issue: every student has a merged PR, a `hello-world` screenshot and a Docker Hub username. Message anyone missing Docker now; they pair with a neighbour for §3 in class.
+- **Pairing plan.** Pair students across groups and, where possible, across platforms (a Windows/WSL student with a Mac student), so the peer test really changes the machine. Post the pairs in a new pinned Sandbox issue **Session 3 check-in**; students post their peer-test evidence there. With an odd number, make one group of three that tests round-robin.
+- The Reference Backend repo [device_analysis_demo](https://github.com/drweihungpan-lab/device_analysis_demo) needs its `feature/device-summary` change merged: `mean_daily_count(path)` returns `{device_id: mean}`, and `device_analysis --input` prints `DEV-A 174.00`, `DEV-B 209.94`, `DEV-C 254.77` on `../3R-device-example/data/device_counts.csv`. Its template tests still import `hello_world`: keep it that way, so switching on `test-pytest` fails for real in the demo.
+- Rehearse on the Reference repo: switch on the job; replace the two tests with the exercise's unit and integration tests, plus `tests/data/counts.csv` and the missing-column check; `make format`; `make test-all`; the controlled red and green.
+- Rehearse the Release by hand: `__version__ = "0.1.0"`, merge, `git tag v0.1.0`, push the tag, `docker build --platform linux/amd64 -t <you>/device_analysis:0.1.0 .`, `docker login`, `docker push`. Pull it on a **second machine** (ideally Windows/WSL) and run it with `-v` on the shared data. Delete the rehearsal tag on Docker Hub afterwards if you want a clean live demo.
+- The classroom network must allow Docker Hub. A `python:3.10-slim` base pull is about 50 MB per student; pre-pull it on the instructor machine and warn students to pull it at home (`docker pull --platform linux/amd64 python:3.10-slim`).
+- Prepare the "works locally" demo for the CI failures slide: a test that reads `../3R-device-example/data/device_counts.csv` passes locally and fails in CI with `FileNotFoundError`.
 
 ## 170-minute run sheet
 
 | Clock | Mode | Slides | Delivery |
 | --- | --- | --- | --- |
-| 0–10 | Opening | Back at the bubble tea shop; Device example, Stage 5 | A customer asks for −20% sugar: what do you do? Then show the "cleanup" PR failing CI. |
-| 10–60 | Explanation | A test states what you expect; pytest finds and runs tests; Fixtures provide reusable inputs; Declare exact and approximate agreement; Invalid input must fail clearly; Connect checks to the course's three Rs | Expected values written in advance; collection rules; fixtures and `tmp_path`; exact versus `pytest.approx`; error messages. |
-| 60–70 | Break | | 10 minutes. |
-| 70–100 | Explanation | Switch on the test job; Reporting a check is different from requiring it | Show the commented job and un-comment it; explain commit-specific checks versus required rules. |
-| 100–130 | Demonstration | Demo: add a validation and its test; Demo: a controlled failure | Perform the exercise live, including `make format`, a red PR check, and the green re-run. |
-| 130–170 | Hands-on | Hands-on: 40 minutes; Checkpoint and next step | [Exercise](../exercises/session-3.md) §§1–4. |
+| 0–8 | Opening | Back at the Bubble Tea Shop; Stage 5: Tests and CI | A customer orders −20% sugar: what do you do? Then the device example's "cleanup" PR failing CI. |
+| 8–15 | Why test | Why Test? ×2 | Tests state expectations written down in advance; a test is a guard on `main`, not a proof. |
+| 15–27 | Unit vs integration | Unit Tests: One Function, Tiny Input; Integration Tests: The Whole Command; Which One Fails? | The template's two tests call the same function: they are not a real unit/integration pair. |
+| 27–37 | pytest | pytest Finds Your Tests; Fixtures Build Inputs Once; Exact or Approximate?; Invalid Input Must Fail Clearly | Live on the Reference repo: switch on the job, see the `ImportError`, write both tests. |
+| 37–43 | What CI needs | What CI Needs | Read `github_actions.yml` top to bottom: trigger, runner, checkout, Python, install, run. |
+| 43–50 | Why CI fails | Why CI Fails (1/2) and (2/2); Secrets Stay Out of the Repo | A real failure, lint, works-locally (uncommitted file, missing requirement, path outside the repo), secrets. Show the prepared path failure. |
+| 50–60 | Break | | 10 minutes. |
+| 60–72 | Image vs container | Image and Container; Read the Template's Dockerfile | Bubble tea: the recipe card (Dockerfile), the sealed cup (image), the tea being drunk (container). |
+| 72–84 | Build and run | `docker build`; Why `linux/amd64`?; `docker run -v`: Give It Your Data | Build live with `--platform linux/amd64`; run `--help`, then on the shared data with `-v`. |
+| 84–96 | Release | One Version, Three Places; Push to Docker Hub | `__version__` → `v0.1.0` → `:0.1.0`; `docker login`, `docker push`; show the Docker Hub page. |
+| 96–106 | Demo | Demo: A Classmate Pulls It; The Peer Test Is Replicability | A student pulls your image on their laptop and reads the output aloud; compare with the README. |
+| 106–110 | Mature path | Optional: What a Mature Release Adds | PyPI, multi-arch, and `pip install git+…@v0.1.0` in one slide; not done in this course. |
+| 110–170 | Hands-on | Hands-On; Prepare for Session 4 | [Exercise](../exercises/session-3.md) §§1–4: tests and PR (20), red → green (10), build/tag/push (20), peer test (10). §4 may finish at home; §5 is at home. |
 
 ## Cues and expected observations
 
-- After un-commenting, the PR shows **test-formatting-linting** and **test-pytest**, both green.
-- The new tests give `6 passed` in the generated repo after the exercise; the controlled failure shows `{'DEV-B': datetime.date(2026, 4, 1)} != {'DEV-B': datetime.date(2026, 4, 2)}`.
-- Common failures: broken YAML indentation after toggling comments; forgetting `make format`; a test file edited but not saved; reading an old CI run instead of the latest commit's.
+- Switching on `test-pytest` in a repo where `hello_world` was replaced: `ImportError: cannot import name 'hello_world'` in both template tests. Students who kept `hello_world` see green; they still replace the tests.
+- After the exercise the Reference repo gives `3 passed` (two unit, one integration). The controlled failure shows `assert '176.00' in 'DEV-A  175.00\nDEV-B  210.00\n'` (the exact text depends on how the command prints).
+- `docker run --rm <user>/device_analysis:0.1.0 --help` prints the click help: the `ENTRYPOINT` is the command, so arguments after the image name go to it.
+- On Apple Silicon, `--platform linux/amd64` builds under emulation: slower, but it works. Without the flag, a Windows partner gets `no matching manifest for linux/amd64`.
+- The peer test on the shared data should print the same three means as the README. A **no match** is a finding, not a failure: ask what differs (a different tag, a stale local build, an unpushed change).
+
+## Common failures
+
+| Symptom | Cause |
+| --- | --- |
+| YAML error after un-commenting | Indentation changed while toggling comments. |
+| `test-formatting-linting` red, tests green | Forgot `make format`; or flake8 on an unused import in the new test. |
+| Integration test green locally, red in CI | `tests/data/counts.csv` not committed, or a path outside the repo. |
+| `ModuleNotFoundError: pandas` in CI | pandas missing from `install_requires` or `requirements.txt` not regenerated. |
+| `repository name must be lowercase` | Capital letters in the Docker Hub username or the tag. |
+| `denied: requested access to the resource is denied` | Not logged in, or the tag does not start with the student's own username. |
+| `docker: command not found` (WSL) | Docker Desktop's WSL integration for Ubuntu-24.04 is off. |
+| `/data/...: No such file` | `-v` run from the wrong folder; the left side of `-v` must be the folder that holds the CSV. |
+| Reading an old CI run | New commits start new runs; open the checks of the latest commit. |
+
+## Reference CI push job (instructor only)
+
+Do not share this file with students; they write their own at home (exercise §5). Use it to rehearse and to help a student who is stuck on a specific error.
+
+```yaml
+name: Release image
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  push-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Image tag from the git tag (v0.1.1 -> 0.1.1)
+        id: version
+        run: echo "tag=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/device_analysis:${{ steps.version.outputs.tag }}
+```
+
+Notes for helping students:
+
+- The username secret is used in the tag, so it must be lowercase.
+- `docker/build-push-action` builds `linux/amd64` natively on `ubuntu-latest`; no QEMU or `setup-buildx-action` step is needed for a single platform.
+- A good extension for strong students: `needs:` on the test jobs (in the same workflow) so a red test blocks the push.
 
 ## Rehearsal checklist
 
-- [ ] Switch on the job on a fresh generated repo; both checks pass.
-- [ ] The validation and its tests pass `make test-all`.
-- [ ] The failure and fix produce red then green on the same PR.
-- [ ] A tagged Release installs from its git URL into a fresh venv and its command runs.
+- [ ] Switching on `test-pytest` on the Reference repo shows the `ImportError`; after the new tests, `make test-all` passes and both checks are green.
+- [ ] The controlled failure produces red, then green on the same PR.
+- [ ] `v0.1.0` is tagged, and `<you>/device_analysis:0.1.0` is on Docker Hub, built for `linux/amd64`.
+- [ ] A second machine pulls and runs the image with `-v` and prints the three means.
+- [ ] The reference CI push job is green on a `v*` tag in a scratch repo, with the two secrets set.
+- [ ] The Session 3 check-in issue exists, is pinned, and lists the pairs.

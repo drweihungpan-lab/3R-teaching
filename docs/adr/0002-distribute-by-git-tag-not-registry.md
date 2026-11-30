@@ -1,6 +1,6 @@
 # Distribute student packages by git tag, not a package registry
 
-Status: accepted
+Status: superseded in part by [0003](0003-release-a-docker-image-on-docker-hub.md). The git tag remains; others now get a Release as a Docker image, not with `pip install git+`.
 
 ## Decision
 

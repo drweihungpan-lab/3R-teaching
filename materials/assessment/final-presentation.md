@@ -35,8 +35,8 @@ before they expire.
 During your slot:
 
 1. State your dataset, question, and expected processing behavior briefly.
-2. Install a tagged Release from its git URL into a fresh virtual environment and
-   run the command-line tool.
+2. Pull a tagged Release image from Docker Hub and run the command-line tool in
+   it on your input with `docker run -v`.
 3. Run `docker compose up --build` live from the Backend repo. Show readiness,
    upload your CSV input through the Frontend page, process it through your API
    and package, and show visible results. Explain the service communication; a

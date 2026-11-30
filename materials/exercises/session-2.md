@@ -23,6 +23,7 @@ git pull
 | In class or at home | 3. Commit, push, open a PR, post the link | Link posted in the check-in issue |
 | At home | 4. Review a classmate's PR | Approve, line comment, 👍 |
 | At home | 5. Merge after approval, pull `main` | Your command runs on `main` |
+| At home | 6. Prepare Docker for Session 3 | `hello-world` screenshot posted |
 
 ## 1. One repo, one venv
 
@@ -101,11 +102,36 @@ device_analysis --help
 
 Run your new command on `main` and check it works.
 
+## 6. Prepare Docker for Session 3
+
+Session 3 ends with you pushing a Docker image that a classmate pulls and runs. Installing Docker takes time and sometimes a restart, so do it at home now.
+
+1. Install **Docker Desktop** from [docker.com](https://www.docker.com/products/docker-desktop/).
+   - Windows: during setup keep **Use WSL 2** selected. Then in Docker Desktop, open **Settings → Resources → WSL integration** and switch on **Ubuntu-24.04**.
+   - Mac: pick the download for your chip (Apple silicon or Intel).
+2. Start Docker Desktop, then in your terminal (Ubuntu on Windows) run:
+
+   ```bash
+   docker run hello-world
+   ```
+
+   You should see `Hello from Docker!`.
+3. Create a free account at [hub.docker.com](https://hub.docker.com/). Your Docker Hub username becomes part of your image name, so choose one you are happy to show (lowercase).
+4. Post a screenshot of the `hello-world` output and your Docker Hub username in the Sandbox's Session 2 check-in issue.
+
+| Symptom | Fix |
+| --- | --- |
+| `docker: command not found` in Ubuntu | Docker Desktop is not running, or WSL integration for Ubuntu-24.04 is off. |
+| `permission denied ... docker.sock` | Restart Docker Desktop, then close and reopen the terminal. |
+| `Cannot connect to the Docker daemon` | Start Docker Desktop and wait until it shows **Engine running**. |
+| Installer asks to enable virtualization or WSL | Follow its prompt and restart; ask in the check-in issue if it still fails. |
+
 ## Checkpoint
 
 Before Session 3 starts:
 
 - Your PR in your Backend repo is approved and merged, and your command runs on `main`.
 - You approved one classmate's PR with at least one line comment, and gave a 👍 on their check-in comment.
+- `docker run hello-world` works, and your screenshot and Docker Hub username are in the check-in issue.
 
 From now on, authored PRs and reviews in your Backend repo count as evidence for the final presentation.
