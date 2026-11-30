@@ -1,6 +1,6 @@
 # Session 3 guided practice: tests, CI, and a Docker Hub Release
 
-Start in class (60 minutes) and finish at home (about 2 hours). Everything happens in **your own Backend repo**, on the package you extended in Session 2. You will switch on the test job, write one unit test and one integration test, watch CI turn red and green, push your first Release to Docker Hub, and test a partner's image on your machine.
+Start in class (60 minutes) and finish at home (about 2 hours). Everything happens in **your own Backend repo**, on the package you extended in Session 2. You will write one unit test and one integration test and run them locally, then switch on CI and watch it turn red and green, push your first Release to Docker Hub, and test a partner's image on your machine.
 
 **Deadline:** the CI push job green on `v0.1.1`, and your partner's re-test posted, **before Session 4 starts**.
 
@@ -25,19 +25,15 @@ git switch -c feature/tests
 
 | When | Activity | Checkpoint |
 | --- | --- | --- |
-| In class, 20 min | 1. Switch on the test job; one unit and one integration test; PR | `make test-all` passes; two green checks on the PR |
-| In class, 10 min | 2. A controlled red, then green | A red check, then a green one on the same PR |
+| In class, 15 min | 1. Tests: one unit and one integration test, locally | `make test-all` passes on your laptop |
+| In class, 15 min | 2. CI: switch on the test job, PR, a controlled red, then green | Two green checks on the latest commit |
 | In class, 20 min | 3. Build, tag, and push `0.1.0` | Your image is on Docker Hub |
 | In class or at home, 10 min | 4. Test your partner's image | Command, output and match posted |
 | At home | 5. Write the CI push job; release `v0.1.1` | Green job; `0.1.1` on Docker Hub; partner re-tests |
 
-## 1. Switch on the test job and write two tests — 20 minutes
+## 1. Tests: write and run them locally — 15 minutes
 
-### Switch it on
-
-Open `.github/workflows/github_actions.yml`. The `test-pytest` job is commented out with `# `. Select its lines and toggle the comment in your editor (`Ctrl+/` or `Cmd+/`). Leave the OPTIONAL release job commented. Check that the indentation is unchanged.
-
-Run the tests locally before you push:
+Everything in this step runs on your laptop; CI comes in step 2. First run the template's tests:
 
 ```bash
 make test-pytest
@@ -125,21 +121,34 @@ def test_command_prints_the_mean_per_device():
 
 `DATA` is built from the test file's own location, so the test works from any folder and on the CI machine. A path like `../3R-device-example/data/device_counts.csv` would pass on your laptop and fail in CI, which has no such folder.
 
-### Check, commit, open the PR
+### Run everything locally
 
 ```bash
 make format
 make test-all
-git add .github/ src/ tests/
-git commit -m "Switch on pytest; add unit and integration tests"
-git push -u origin feature/tests
 ```
 
-`make test-all` runs the linters as well as pytest, so run `make format` first. Open a PR. It shows two checks, **test-formatting-linting** and **test-pytest**; wait until both are green.
+`make test-all` runs the linters as well as pytest, so run `make format` first. All tests must pass on your laptop before you go on.
 
 Why is the mean compared with `pytest.approx` while the device names are compared exactly? Explain it to your neighbour.
 
-## 2. A controlled red, then green — 10 minutes
+## 2. CI: switch on the test job, then red and green — 15 minutes
+
+### Switch it on
+
+Open `.github/workflows/github_actions.yml`. The `test-pytest` job is commented out with `# `. Select its lines and toggle the comment in your editor (`Ctrl+/` or `Cmd+/`). Leave the OPTIONAL release job commented. Check that the indentation is unchanged.
+
+### Commit and open the PR
+
+```bash
+git add .github/ src/ tests/
+git commit -m "Add unit and integration tests; switch on pytest in CI"
+git push -u origin feature/tests
+```
+
+Open a PR. It shows two checks, **test-formatting-linting** and **test-pytest**; wait until both are green. If a test that passed locally is red in CI, read the log: a file not committed, or a path outside the repo?
+
+### A controlled red, then green
 
 In the integration test, change `"175.00"` to `"176.00"`. Commit and push. On the PR, open the red **test-pytest** check, find the failing line, and read the output it printed. Restore the value, push again, and confirm the check turns green **on the latest commit**. Ask a classmate to review and approve the PR, then merge it and pull `main`.
 

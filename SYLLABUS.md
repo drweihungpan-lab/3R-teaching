@@ -141,7 +141,7 @@ In your Backend repo, create one virtual environment, install the dependencies a
 
 ### Guided practice
 
-In your Backend repo, switch on the pytest job, add one unit test and one integration test for your own function, open a pull request, and watch a controlled failing test turn CI red, then green. Tag `v0.1.0`, build your image for `linux/amd64`, and push it to Docker Hub. Pull and run an assigned partner's image on the shared data and post the command, output, and match or no match in the Sandbox's Session 3 check-in issue (this may finish at home). At home, write the CI job that builds and pushes your image when a `v*` tag is pushed, release `v0.1.1` through it, and ask your partner to re-test. Finish the exercise at home (about 2 hours).
+In your Backend repo, add one unit test and one integration test for your own function and run them locally. Then switch on the pytest job, open a pull request, and watch a controlled failing test turn CI red, then green. Tag `v0.1.0`, build your image for `linux/amd64`, and push it to Docker Hub. Pull and run an assigned partner's image on the shared data and post the command, output, and match or no match in the Sandbox's Session 3 check-in issue (this may finish at home). At home, write the CI job that builds and pushes your image when a `v*` tag is pushed, release `v0.1.1` through it, and ask your partner to re-test. Finish the exercise at home (about 2 hours).
 
 **Progress checkpoint:** before Session 4, each student has passing local tests and green CI in their Backend repo with a reviewed pull request, `0.1.0` on Docker Hub, a partner's match evidence in the check-in issue, and a green CI push job for `v0.1.1`.
 
