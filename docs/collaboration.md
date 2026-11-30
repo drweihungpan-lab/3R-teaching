@@ -12,7 +12,7 @@ From the repository root, with a clean working tree:
 ```bash
 git switch main
 git pull --ff-only origin main
-git switch -c feature/explain-missing-results
+git switch -c feature/reject-negative-counts
 ```
 
 Make a small change with a clear purpose. Activate your Python environment
@@ -23,8 +23,8 @@ Inspect `git diff` and `git status` before staging. Stage only the intended file
 ```bash
 git add <changed-paths>
 git diff --cached
-git commit -m "Explain why missing laboratory results stay unavailable"
-git push -u origin feature/explain-missing-results
+git commit -m "Reject negative daily_count values"
+git push -u origin feature/reject-negative-counts
 ```
 
 Replace `<changed-paths>` with actual paths; the branch and commit above are examples.
@@ -49,7 +49,7 @@ Request a teammate as reviewer. Do not merge while checks fail or review is pend
 The reviewer reads the purpose and **Files changed**, inspects test expectations,
 and runs relevant checks when practical. Ask whether behavior matches the stated
 intent, invalid inputs remain clear, missing results stay missing, and documentation
-is usable. For example: “AGE now accepts decimals: which validation case checks
+is usable. For example: “`daily_count` now rejects negatives: which test checks
 the declared rule?” or “This setup command omits the `api` extra.”
 
 Leave specific comments tied to files/lines or behavior, then submit a review

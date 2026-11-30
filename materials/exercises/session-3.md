@@ -9,9 +9,11 @@ Be in your Backend repo with the `.venv` from Session 2 active and `main` up to 
 ```bash
 git switch main
 git pull --ff-only origin main
-python -m pip install -e '.[test]'
+make install-dev
 git switch -c session-3/your-name-tests
 ```
+
+`make install-dev` (from Session 2) is the **editable** install with the test tools: from now on, code changes apply without reinstalling.
 
 | Time | Activity | Checkpoint |
 | --- | --- | --- |
@@ -19,6 +21,7 @@ git switch -c session-3/your-name-tests
 | 10–25 min | Add a validation and tests | `make test-all` passes locally |
 | 25–35 min | Controlled failure | A red check, then a green one |
 | 35–40 min | Review and record | A teammate's review, CI link noted |
+| At home | Tag a Release and install it | The Release installs from its git URL |
 
 ## 1. Switch on the test job — 10 minutes
 
@@ -78,6 +81,31 @@ In the pinned-dates test, change one expected date, for example `date(2026, 4, 1
 
 Ask a teammate to review the PR with a specific comment about the tests or clarity. Record the PR and the green CI run link in your group README. Merge after approval.
 
+## 5. Tag a Release and install it — at home
+
+A Release is a version fixed by a git tag, so anyone who installs that tag gets identical code ([ADR 0002](../../docs/adr/0002-distribute-by-git-tag-not-registry.md)). One person per group does this, after the PR above is merged.
+
+1. On a new branch, set the version in `src/<package>/__init__.py` to `__version__ = "0.1.0"`. Commit, push, open a PR, and merge it after a teammate's approval.
+2. Tag the merged commit on `main` and push the tag:
+
+   ```bash
+   git switch main
+   git pull --ff-only origin main
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+3. Every group member installs the Release into a fresh environment **outside** the repo and runs the command:
+
+   ```bash
+   cd ~
+   python3.12 -m venv release-check
+   release-check/bin/pip install "git+https://github.com/OWNER/REPO.git@v0.1.0"
+   release-check/bin/<package> --help
+   ```
+
+Replace `OWNER/REPO` and `<package>` with your own. Record the tag and the install command in your group README. Leave the OPTIONAL release job in the CI workflow commented: tags are made by hand in this course.
+
 ## Checkpoint
 
-Passing local tests and passing CI in your Backend repo, with a review on the PR. Finish the exercise at home (about 2 hours).
+Passing local tests and passing CI in your Backend repo, with a review on the PR, and a tagged Release that installs from its git URL. Finish the exercise at home (about 2 hours).

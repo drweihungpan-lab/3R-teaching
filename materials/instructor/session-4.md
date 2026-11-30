@@ -14,7 +14,7 @@ Hour one adds a FastAPI service to the Backend repo; hour two adds the Dockerfil
 | Clock | Mode | Slides | Delivery |
 | --- | --- | --- | --- |
 | 0–10 | Opening | Back at the bubble tea shop; Device example, Stage 6; Stage 7 | Second shop, same tea? Then Stages 6 → 7. |
-| 10–60 | Explanation | One function, two interfaces; An API is a contract; Optional dependencies: the api extra; Run the API locally first | Hour one. Keep the API short: two endpoints and the 422 behaviour. |
+| 10–60 | Explanation | One function, two interfaces; An API is a contract; Optional dependencies: the api extra; Run the API locally first | Hour one. Keep the API short: two endpoints and the 422 behavior. |
 | 60–70 | Break | | 10 minutes. |
 | 70–100 | Explanation | An image is a recipe's built result; Read the Dockerfile; Compose connects two services; Addresses depend on who is calling; Started is different from ready | Hour two. Stress service names inside Compose versus `localhost`. |
 | 100–130 | Demonstration | Demo: add the API and run it; Demo: run both services; Demo: a controlled connection fault | Perform all three live, including the wrong `BACKEND_URL` port and reading the logs. |

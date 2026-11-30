@@ -12,7 +12,7 @@ from Presenter View or the notes pane.
 
 Every course deck follows the format of the Session 1 deck
 (`Session 1_ From Jupyter to Production.pdf`). The full guide for authors is
-[STYLE_GUIDE.md](STYLE_GUIDE.md); *Visual standard* below summarises the tokens.
+[STYLE_GUIDE.md](STYLE_GUIDE.md); *Visual standard* below summarizes the tokens.
 
 ## Regenerate from the repository root
 
@@ -46,7 +46,7 @@ python scripts/build_slides.py \
 - Every title needs an **eyebrow**: a `### CATEGORY` line directly above it, such as
   `### FAILURE MODES`, `### SOLUTION 1 · REPEATABILITY`, `### TEMPLATE ANATOMY`. The
   build fails without one. Eyebrows and titles do not count toward the word limit.
-- The eyebrow colour comes from its words: red for `FAILURE`, `PITFALL`, `SECURITY`,
+- The eyebrow color comes from its words: red for `FAILURE`, `PITFALL`, `SECURITY`,
   `RULE`, `NEVER`; amber for `STAGE`, `EXAMPLE`, `EXPERIMENT`, `HANDS-ON`, `OPTIONAL`,
   `ACCOUNTABILITY`, `GRADING`, `WHY WE BUILT`; teal otherwise.
 - `1. text`, `2. text` ... become **white cards** with a mono number: up to four in
@@ -54,7 +54,7 @@ python scripts/build_slides.py \
 - `> [!TIP] text` is a bold teal takeaway line with no box. `> [!WARNING]`,
   `> [!CAUTION]`, `> [!NOTE]` and `> [!IMPORTANT]` become a white card with a mono tag
   (`WATCH OUT:` amber, `CRITICAL RULE:` red, `NOTE:`/`IMPORTANT:` teal); bold words
-  take the tag colour. One line each; lead with a bold phrase.
+  take the tag color. One line each; lead with a bold phrase.
 - Use plain paragraphs, `-`/`*`/`+` bullets, fenced triple-backtick code blocks,
   inline backticks, bold/italic text, and `[label](target)` links. Each prose line
   is one paragraph; put blank lines inside code fences where they matter.
@@ -83,7 +83,7 @@ python scripts/build_slides.py \
 
 - **Canvas:** 16:9. Content slides are off-white `F8FAFC`. The `#` cover slide and
   the last slide are dark navy `0F172A` with white titles and amber eyebrows. No
-  footer, page numbers, rules or progress bar. Each column of the body is centred
+  footer, page numbers, rules or progress bar. Each column of the body is centered
   vertically under the title; on the cover it follows the title, with a short teal
   rule underneath.
 - **Palette:** slate `0F172A` for titles and text; teal `0D9488` for eyebrows,

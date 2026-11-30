@@ -22,9 +22,9 @@ slide should look like and how to write one.
 - **Narration goes in the notes.** Anything you would *say* belongs in a ` ```notes `
   fence, never on the slide.
 - **Whitespace.** Leave at least a quarter of every slide empty. A sparse slide is
-  fine: the body is centred vertically under the title.
-- **Colour has meaning.** Teal means a solution or takeaway. Amber means an example or
-  a warning. Red means a failure mode or a critical rule. Do not use colour for
+  fine: the body is centered vertically under the title.
+- **Color has meaning.** Teal means a solution or takeaway. Amber means an example or
+  a warning. Red means a failure mode or a critical rule. Do not use color for
   decoration.
 
 ---
@@ -35,7 +35,7 @@ Every slide has, top to bottom:
 
 1. **Eyebrow:** a small uppercase category label in a monospace font.
 2. **Title:** short, in title case, one line where possible (two at most).
-3. **Body:** one block of components (see §4), centred vertically.
+3. **Body:** one block of components (see §4), centered vertically.
 
 There is no footer, no page number, no rule under the title and no progress bar.
 
@@ -59,7 +59,7 @@ What you say out loud goes here.
 | Slide | Source | Look |
 |---|---|---|
 | Cover | the first slide, `# Session N: Title` | Dark navy, amber eyebrow, large white title, short subtitle, short teal rule |
-| Content | `## Title` | Off-white canvas, coloured eyebrow, dark slate title |
+| Content | `## Title` | Off-white canvas, colored eyebrow, dark slate title |
 | Closing | the last slide in the deck | Dark navy like the cover: wrap-up, exercise, what comes next |
 
 ---
@@ -69,9 +69,9 @@ What you say out loud goes here.
 Write the eyebrow on a `### ` line directly above every title. It is required: the
 build fails without one. Write it in UPPERCASE; use ` · ` to add a sub-category.
 
-The colour follows from the words, first match wins:
+The color follows from the words, first match wins:
 
-| Colour | Trigger words | Use for |
+| Color | Trigger words | Use for |
 |---|---|---|
 | **Red** `DC2626` | `FAILURE`, `PITFALL`, `SECURITY`, `RULE`, `NEVER` | What goes wrong; rules students must not break |
 | **Amber** `D97706` | `STAGE`, `EXAMPLE`, `EXPERIMENT`, `HANDS-ON`, `OPTIONAL`, `ACCOUNTABILITY`, `GRADING`, `WHY WE BUILT` | The running device example, activities, optional material |
@@ -102,7 +102,7 @@ build (tables, other block quotes, nested lists, images, HTML).
 ### Short lines
 
 One sentence per line, each a separate paragraph. Use **bold** for the phrase that
-carries the idea. Bold text is slate, not coloured.
+carries the idea. Bold text is slate, not colored.
 
 ```markdown
 **Fix the template once.**
@@ -120,12 +120,12 @@ The one thing to remember. Bold teal text, no card. Use at most one per slide.
 
 ### Callout cards
 
-A white card with a small monospace tag. Bold words take the tag's colour. Write one
+A white card with a small monospace tag. Bold words take the tag's color. Write one
 line and lead with a bold phrase.
 
-| Source | Tag | Colour | Use for |
+| Source | Tag | Color | Use for |
 |---|---|---|---|
-| `> [!WARNING]` | `WATCH OUT:` | amber | Common mistakes, surprising behaviour |
+| `> [!WARNING]` | `WATCH OUT:` | amber | Common mistakes, surprising behavior |
 | `> [!CAUTION]` | `CRITICAL RULE:` | red | Never-do rules: never commit `.venv/`, secrets, real data |
 | `> [!NOTE]` | `NOTE:` | teal | Neutral side information |
 | `> [!IMPORTANT]` | `IMPORTANT:` | teal | Must-know facts that are not warnings |
@@ -154,7 +154,7 @@ at `3.`).
 Fenced code becomes a plain dark panel (`1E293B`) with rounded corners.
 
 - ` ```bash ` for commands the students type. Commands, flags, strings and comments
-  get light syntax colours.
+  get light syntax colors.
 - ` ```text ` for output, errors, diagrams and folder trees. `→` arrows are tinted teal
   and `…Error` names red.
 - Show only what students must type or read. Keep lines under about 60 characters so

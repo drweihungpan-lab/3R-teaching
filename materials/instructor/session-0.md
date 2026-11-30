@@ -6,7 +6,7 @@ Session 0 is the self-paced setup that students complete at home before Session 
 
 - **Several days before the deadline:** create the sandbox, pin the check-in issue and send the student message.
 - **Deadline: 3 days before Session 1.** This leaves time to fix problems before class.
-- **After the deadline:** read the check-ins, reply to failures, collect usernames and invite students to the sandbox for Session 1.
+- **After the deadline:** read the check-ins, reply to failures, collect usernames and invite students to the Sandbox before Session 1.
 
 ## Create the sandbox (once per term)
 
@@ -108,7 +108,7 @@ Each reply points to the matching entry in the guide's [troubleshooting section]
 
 1. After the deadline, copy each comment author's GitHub username from the check-in issue; the username is also in the `Hi USERNAME!` line.
 2. Compare with the class list and chase anyone missing.
-3. Before Session 1, invite the usernames to `3R-sandbox` with write access (**Settings → Collaborators**), as the Session 1 plan requires. Do not invite anyone during Session 0, so nothing changes in the repository until Session 1.
+3. Before Session 1, invite the usernames to `3R-sandbox` with write access (**Settings → Collaborators**). Do not invite anyone during Session 0, so nothing changes in the repository until Session 1.
 
 ## Optional drop-in help slot
 
@@ -116,4 +116,4 @@ Offer a 45-minute online or in-person slot a few days before the deadline for st
 
 ## What Session 0 does not cover
 
-Commit and push are taught in Session 1. Docker is installed before Session 4. The Session 1 sandbox exercise (conflicts, shared file) is a separate piece of work.
+Commit and push are taught in Session 1. Branches, pull requests, reviews, and conflicts are taught in Session 2, in each group's Backend repo. Docker is installed before Session 4.

@@ -359,7 +359,7 @@ sudo apt install -y python3.12 python3.12-venv
 python3.12 --version
 ```
 
-`python3.12-venv` is the package that lets you create virtual environments in Session 1.
+`python3.12-venv` is the package that lets you create virtual environments in Session 2.
 
 **Install VS Code.**
 
