@@ -18,7 +18,7 @@
 - Stage 1 (Session 1): notebook copied as `v1`/`v2`/`v3`; which copy made the report? **Fix: Git.**
 - Stage 2 (Session 1): helper files; works with pandas 1.5, crashes with pandas 2.x. **Fix: isolated environment and declared dependencies.**
 - Stage 3 (Session 2): `requirements.txt`; rerunning a cell moves the date. **Fix: functions with inputs and outputs.**
-- Stage 4 (Session 2): package; fails from another folder, and a cleanup quietly moves the date. **Fix: tests, and a Release others can install.**
+- Stage 4 (Session 2): package; fails from another folder, and a cleanup quietly moves the date. **Fix: tests, and a Release others can run.**
 - Stage 5 (Session 3): tests and CI; CI turns red on that cleanup, but only programmers get a prediction. **Fix: API and UI.**
 - Stage 6 (Session 4): FastAPI and Streamlit; works only on a correctly set-up machine. **Fix: Docker.**
 - Stage 7 (Session 4): Docker; local and Docker give the same limit date. Tell this story in your final presentation. ([Stage READMEs](https://github.com/drweihungpan-lab/3R-sandbox/tree/main/device-example))
@@ -67,7 +67,7 @@
 - Show Python 3.12 in an active venv and the installed package working locally.
 - Open the dependency declarations in `setup.cfg`; explain how the environment supplies these packages.
 - Open ignore rules and the shareable `.env.example`; verify local `.env`, credentials, and `.venv` stay out of tracked files/history.
-- Show a tagged Release and install it from its git URL into a fresh virtual environment; run the command-line tool.
+- Show tagged Releases on Docker Hub and the CI job that pushed them; pull one and run the command-line tool with `docker run -v`.
 
 ---
 
@@ -115,7 +115,7 @@ result -> page -> visible table or chart
 ## Demonstrate the two practical Rs
 
 - Repeatability: agreement under the same conditions. Compare local run 1 with local run 2.
-- Replicability: agreement under slightly different conditions. Compare a Release installed in a fresh environment, and a real Docker run, with the local run.
+- Replicability: agreement under slightly different conditions. Compare the pulled Release image (command and API) with the local run.
 - Keep code and CSV unchanged; show successful comparisons, underlying captures, commands, logs, and environment details.
 - Reproducibility means agreement under very different conditions in this course; independent simulation, cross-group reproduction, and new-data experiments are not required.
 - Use the [glossary](../../GLOSSARY.md).

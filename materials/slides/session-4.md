@@ -1,270 +1,484 @@
-# Session 4: An API, containers, and Compose
+### 3R COURSE · SESSION 4
+# Session 4: One Image, Two Commands
 
-Put one function behind two interfaces, then run the whole system with one command.
+**Today:** Your function behind an API. Your image runs it. A page talks to it.
 
-- Add a FastAPI service to your Backend repo.
-- Package it in a Docker image.
-- Run it with the supplied frontend page using Docker Compose.
-
----
-
-## Our 170-minute agenda
-
-- 00–10: Back at the bubble tea shop; device example Stages 6 to 7.
-- 10–60: Hour one — an API in front of the same function.
-- 60–70: Break — 10 minutes.
-- 70–130: Hour two — Dockerfile, images, containers, Compose.
-- 130–170: Hands-on — run, trace, and fix a controlled fault.
-
-Finish the exercise at home (about 2 hours). Its last step is the local-versus-Docker comparison.
-
----
-
-## Back at the bubble tea shop
-
-**You open a second shop in Hsinchu Science Park. How do you make sure it tastes the same?**
-
----
-
-## Device example, Stage 6: an API and a page
-
-- A FastAPI endpoint returns each device's predicted limit date. A one-page Streamlit app shows it to someone who does not program.
-- It works only on a correctly set-up machine: the right Python, the right packages, and two terminals running at once.
-
-```text
-terminal 1: uvicorn app.main:app   (API on port 8000)
-terminal 2: streamlit run frontend/app.py   (page on port 8501)
+```notes
+Docker basics were Session 3: you already built, pushed and pulled an image.
+Today that same image gets a second job. Before the break: an API in front
+of the function you wrote in Session 2. After the break: Compose runs your
+image as the API next to the supplied page, and we spend the time on how
+the two services find each other. The hands-on ends with v0.2.0, released
+by the CI job you wrote at home.
 ```
 
 ---
 
-## Device example, Stage 7: Docker
+### COURSE FORMAT
+## Today's Plan
 
-- Docker Compose starts the API and the page together, with one command.
-- Compare the limit dates from a local run and a Docker run, exactly:
+1. **One function, two interfaces**
+2. **The API**, run locally
+3. **One image, two commands**
+4. **Networking** and readiness
+5. **Hands-on** and `v0.2.0`
+
+```notes
+No timings on purpose. Everything happens in your own Backend repo. The
+Frontend page is supplied: you configure it, you never edit it.
+```
+
+---
+
+### ANALOGY
+## Back at the Bubble Tea Shop
+
+**You open a second shop in Hsinchu Science Park.**
+
+**How do you make sure it tastes the same?**
+
+```notes
+Ask 2–3 students. Steer toward: the same sealed recipe, the same
+ingredients, and a way for the counter (the page) to pass orders to the
+kitchen (the API). Last session you sealed the recipe as an image. Today
+the same image runs the kitchen, and the counter finds it by name.
+```
+
+---
+
+### EXAMPLE · STAGE 6
+## Stage 6: An API and a Page
+
+```text
+terminal 1: uvicorn app.main:app
+terminal 2: streamlit run frontend/app.py
+```
+
+A page for people who **do not program.**
+
+> [!WARNING] **Works only on a correctly set-up machine,** with two terminals.
+
+```notes
+Device example, Stage 6 (3R-device-example, stage-6-api-ui). A FastAPI
+endpoint returns each device's predicted limit date; a one-page Streamlit
+app shows it. The pain: the right Python, the right packages, and two
+terminals running at once, in the right order.
+```
+
+---
+
+### EXAMPLE · STAGE 7
+## Stage 7: Docker Compose
 
 ```text
 local  DEV-C 2026-01-16
 docker DEV-C 2026-01-16
-MATCH: local and Docker limit dates are identical
+MATCH: limit dates are identical
 ```
 
-- Same code and data, a slightly different environment, the same answer: replicability.
-- Session 5 recaps all seven stages. Files: the `device-example` folder of the [Sandbox](https://github.com/drweihungpan-lab/3R-sandbox).
+**One command** starts the API and the page.
+
+> [!TIP] **Same code, different environment, same answer.**
+
+```notes
+Stage 7 (stage-7-docker): docker compose up starts both services. Comparing
+the limit dates from a local run and a Docker run, exactly, is
+replicability. Session 5 recaps all seven stages; tell this story in your
+final presentation. Today you do Stage 6 and 7 for your own package.
+```
 
 ---
 
-## One function, two interfaces
+### SOLUTION · ONE FUNCTION
+## One Function, Two Interfaces
 
 ```text
-command line:  device_limit --input a.csv --output b.csv  ─┐
-                                                            ├→ predict_limit_dates
-HTTP API:      POST /predict  (a CSV upload)              ─┘
+device_analysis --input a.csv ─┐
+                               ├→ mean_daily_count
+POST /predict  (CSV upload)  ──┘
 ```
 
-- The processing code does not know who called it.
-- The API turns a bad upload into a clear HTTP error, not a crash.
-- Adding the API does not change what the command-line tool does.
+The function **does not know** who called it.
+
+```notes
+The command line and the API are both thin layers around the same
+function. Adding the API does not change what the command does, and your
+Session 3 tests still guard the function underneath both.
+```
 
 ---
 
-## An API is a contract
-
-API means a defined way for programs to communicate. This one has two endpoints.
+### API · CONTRACT
+## An API Is a Contract
 
 ```text
-GET  /health    →  {"status": "ok"}
-POST /predict   →  {"devices": [{"device_id": "DEV-A",
-                                 "limit_date": "2026-06-30"}, ...]}
+GET  /health  → {"status": "ok"}
+POST /predict → {"devices": [
+  {"device_id": "DEV-A",
+   "mean_daily_count": 174.0}, ...]}
 ```
 
-- The CSV goes in the multipart field named `file`.
-- Anything wrong with the upload returns HTTP 422 and a message naming the file and the problem.
-- The page you will run later relies on exactly this contract.
+The page sends the CSV in the field `file`.
+
+> [!IMPORTANT] **Keep** `/predict` **and** `file` **exactly.**
+
+```notes
+API: a defined way for programs to talk to each other. The Frontend repo
+fixes this contract for every group: POST {BACKEND_URL}/predict with the
+CSV in the multipart field "file". It shows the first list of records in
+the JSON as a table, and an error's status and detail. The name /predict
+is the page's, even when your function computes a mean.
+```
 
 ---
 
-## Optional dependencies: the api extra
+### API · CODE
+## The API in Twelve Lines
 
-The command-line tool needs only click, numpy and pandas. The API needs more.
+```python
+app = FastAPI()
 
-```ini
-[options.extras_require]
-api = fastapi; uvicorn; python-multipart
+@app.post("/predict")
+def predict(file: UploadFile = File(...)):
+    try:
+        means = mean_daily_count(file.file)
+    except ValueError as error:
+        raise HTTPException(422, str(error))
+    return {"devices": [...]}
 ```
 
-- `pip install .` stays small; `pip install '.[api]'` adds the web server.
-- Add `httpx` to the `test` extra so you can test the API with FastAPI's test client.
-- The starter files, with the exact lines, are in the Sandbox's `session-4-starter` folder.
+**Your function**, called with the uploaded file.
+
+```notes
+The full file, with /health and the list of records, is in the exercise,
+section 1: src/device_analysis/api.py. file.file is the uploaded file as a
+file object; pandas.read_csv accepts it like a path. If your function only
+accepts a path, accept a file object too.
+
+The ValueError is the validation you tested in Session 3. Here it becomes
+HTTP 422 with the same message instead of a crash.
+```
 
 ---
 
-## Run the API locally first
+### ENVIRONMENTS · DEPENDENCIES
+## Dependencies Go in the Image
+
+```text
+install_requires =
+    click
+    pandas
+    fastapi
+    uvicorn
+    python-multipart
+```
+
+The Dockerfile installs **only** `requirements.txt` and your package.
+
+```notes
+The image must contain the web server, so the API packages are regular
+dependencies, not an optional extra. Then, as in Session 2:
+make update-requirements, pip install -r requirements.txt, make install-dev.
+Add httpx to the test extra for FastAPI's test client.
+
+If FastAPI sits in an extra, everything works locally and the container
+fails with "No module named 'fastapi'": works on my machine, again.
+```
+
+---
+
+### API · RUN
+## Run the API Locally First
 
 ```bash
-pip install -e '.[api,test]'
-uvicorn device_limit.api:app --port 8000
-curl -F file=@data/device_counts.csv http://127.0.0.1:8000/predict
+uvicorn device_analysis.api:app --port 8000
+curl http://127.0.0.1:8000/health
+curl -F file=@3R-device-example/data/device_counts.csv \
+  http://127.0.0.1:8000/predict
 ```
 
-- Visit `http://127.0.0.1:8000/docs` for the interactive page FastAPI generates.
-- Send a CSV with a column missing and read the 422 message.
-- Only then put it in a container: if it fails locally, it will fail in Docker.
+> [!TIP] **If it fails locally, it fails in Docker.**
+
+```notes
+Live on the Reference repo. Run curl from the folder that holds both your
+repo and 3R-device-example. Expected: three devices, DEV-A about 174.00,
+DEV-B 209.94, DEV-C 254.77. Show http://127.0.0.1:8000/docs, the page
+FastAPI generates from the code. Stop uvicorn with Ctrl+C before Compose:
+both want port 8000.
+```
 
 ---
 
-## An image is a recipe's built result
-
-- A Dockerfile describes how to assemble an image: Python, dependencies, code, and a startup command.
-- An image is a packaged filesystem and defaults; a container is a running instance of it.
-- A virtual environment isolates Python packages; containers also supply user-space system files and process/network isolation.
-- Containers share a host kernel; packaging alone does not prove matching outputs.
-- A build context is the directory Docker can copy from: here, your Backend repo's root.
-
----
-
-## Read the Dockerfile
+### API · INVALID INPUT
+## Bad Input Is a 422
 
 ```text
-FROM python:3.12-slim          start from a small Python image
-COPY setup.cfg ... README.md   copy what pip needs to install
-COPY src ./src
-RUN pip install ".[api]"       install your package and the API extras
-CMD uvicorn device_limit.api:app --host 0.0.0.0 --port 8000
+HTTP 422
+{"detail": "... has no daily_count column"}
 ```
 
-- Each line is a layer; unchanged layers are reused from cache.
-- `0.0.0.0` makes the server reachable from outside the container.
-- The file `.dockerignore` keeps `.git`, `.venv` and tests out of the image.
+The Session 3 validation, now **over HTTP.**
+
+```notes
+Send a CSV with the daily_count column removed. 422 means "I understood the
+request but the content is wrong". The page shows the status and the
+detail. The test you wrote in Session 3 is what guarantees this message.
+```
 
 ---
 
-## Compose connects two services
+### SOLUTION · ONE IMAGE
+## One Image, Two Commands
 
-A service is a named application component. Compose builds and runs them together.
+```yaml
+backend:
+  build: .
+  entrypoint: ["uvicorn",
+    "device_analysis.api:app",
+    "--host", "0.0.0.0", "--port", "8000"]
+```
+
+The image's `ENTRYPOINT` runs your command. Compose **replaces it** with the API.
+
+```notes
+Your Session 3 Dockerfile is unchanged: its ENTRYPOINT is device_analysis.
+docker run passes arguments to that command. Compose's entrypoint: replaces
+it, so the same image starts uvicorn instead. One image, one Release, two
+ways to run it: the command line in Session 3, the API today.
+
+--host 0.0.0.0: listen on every network interface of the container, so
+other containers and your host can reach it. The default 127.0.0.1 would
+only accept calls from inside the backend container itself.
+```
+
+---
+
+### SOLUTION · DEVELOPMENT
+## Development: `build: .`
+
+`build: .` builds from **your code**, every `--build`.
+
+`image: <user>/…:0.2.0` runs **a Release**.
+
+> [!TIP] **Develop with build. Ship with image.**
+
+```notes
+While you change code, Compose builds the backend from your folder. To run
+the Release, replace build: . with image: <user>/device_analysis:0.2.0 and
+run docker compose up without --build: exactly what a classmate would run.
+The exercise does this at home (section 5).
+```
+
+---
+
+### NETWORKING · SERVICES
+## Compose Puts Services on One Network
 
 ```text
 compose.yaml
-  backend:  build .                  (your Dockerfile)
-    host 8000 -> container 8000
-  frontend: build <3R-frontend git URL>#v1.0.0
-    host 8501 -> container 8501
-    BACKEND_URL=http://backend:8000
+  backend   → reachable as  backend:8000
+  frontend  → reachable as  frontend:8501
+  BACKEND_URL=http://backend:8000
 ```
 
-- The frontend is built straight from the Frontend repo's pinned tag: the same idea as installing a Release from its git URL.
-- Do not edit the frontend; you only configure where it finds the backend.
+A **service name** is an address.
 
----
-
-## Addresses depend on who is calling
-
-- Browser on host → Streamlit: `http://127.0.0.1:8501`.
-- Host curl → API: `http://127.0.0.1:8000`.
-- Streamlit inside Compose → API: `http://backend:8000`.
-- Backend health probe → itself: `http://127.0.0.1:8000/health`.
-- DNS means looking up an address by name. Compose resolves service name `backend` on its shared network.
-- `localhost` means the caller's own network environment. Inside frontend, it points to frontend; the host browser cannot resolve Compose service names.
-
----
-
-## Started is different from ready
-
-- `GET /health` returning `{"status":"ok"}` says the API is available, not that uploaded data are valid.
-- The backend healthcheck probes that endpoint inside its container.
-- Frontend `depends_on` uses `condition: service_healthy`: wait for backend health before starting frontend.
-- This startup gate does not guarantee later backend availability or restart frontend after a later failure.
-- Inspect the logs instead of adding an arbitrary sleep.
-
----
-
-## Demo: add the API and run it
-
-Copy the starter files, add the `api` extra, then:
-
-```bash
-pip install -e '.[api,test]'
-uvicorn device_limit.api:app --port 8000
+```notes
+Compose creates one network per project and runs a small DNS on it: each
+service name resolves to that service's container. DNS: looking up an
+address by name. So the frontend reaches the API at http://backend:8000,
+without knowing any IP address.
 ```
 
-In another terminal:
+---
 
-```bash
-curl -F file=@data/device_counts.csv http://127.0.0.1:8000/predict
+### NETWORKING · ADDRESSES
+## Addresses Depend on Who Is Calling
+
+```text
+your browser → page   127.0.0.1:8501
+your curl    → API    127.0.0.1:8000
+page         → API    backend:8000
+API probe    → itself 127.0.0.1:8000
 ```
 
-Expect the three limit dates from last session.
+**Who is calling** decides the address.
+
+```notes
+ports: "127.0.0.1:8000:8000" publishes the container's port 8000 on your
+laptop's 127.0.0.1:8000, so your browser and curl can reach it. Container
+to container needs no published port at all: they talk on the Compose
+network by service name. Your browser cannot resolve "backend": that name
+exists only inside the Compose network.
+```
 
 ---
 
-## Demo: run both services
+### PITFALL · LOCALHOST
+## Pitfall: `localhost` in a Container
+
+```text
+BACKEND_URL=http://localhost:8000
+→ the frontend calls itself
+→ connection refused
+```
+
+> [!WARNING] **Inside a container,** `localhost` **is that container.**
+
+```notes
+The most common Compose mistake. localhost always means "my own network
+environment". On your laptop that is your laptop; inside the frontend
+container it is the frontend container, where nothing listens on 8000.
+Use the service name.
+```
+
+---
+
+### RELIABILITY · READINESS
+## Started Is Not Ready
+
+```yaml
+healthcheck:
+  test: [... "/health" ...]
+depends_on:
+  backend:
+    condition: service_healthy
+```
+
+The page starts **after** `/health` answers.
+
+```notes
+A container can be running while the API inside is still importing pandas.
+The healthcheck probes /health inside the backend container every 5
+seconds; depends_on with service_healthy holds the frontend back until it
+passes. It is a startup gate only: it does not restart anything if the
+backend fails later. When something is slow, read docker compose logs
+instead of adding sleep.
+```
+
+---
+
+### FRONTEND · PINNED
+## The Frontend Comes From a Pinned Tag
+
+```yaml
+frontend:
+  build: https://github.com/drweihungpan-lab/3R-frontend.git#v1.0.0
+  environment:
+    BACKEND_URL: http://backend:8000
+```
+
+**Configure** it. **Never edit** it.
+
+```notes
+Compose builds the page straight from the Frontend repo's tag v1.0.0: the
+same idea as your own Release, one fixed version everyone gets. BACKEND_URL
+is its only setting. If the page shows something odd, the fix is in your
+API's response, not in the page.
+```
+
+---
+
+### EXAMPLE · LIVE DEMO
+## Demo: Run Both Services
 
 ```bash
 docker compose up --build
+docker compose ps
 ```
 
-- Open `http://localhost:8501` and upload `data/device_counts.csv`.
-- The table shows the same three limit dates as your `limits.csv`.
-- Stop with `Ctrl+C`, then `docker compose down`.
+Open **localhost:8501**, upload the CSV, **Send to backend.**
+
+```notes
+Live on the Reference repo. The first build downloads the Frontend repo and
+takes a few minutes; pre-build it before class. docker compose ps in a
+second terminal: backend healthy. The table shows the same three means as
+curl. Stop with Ctrl+C, then docker compose down.
+```
 
 ---
 
-## Demo: a controlled connection fault
+### FAILURE MODES · CONNECTION
+## Demo: A Controlled Connection Fault
 
-In `compose.yaml`, change the frontend's `BACKEND_URL` to `http://backend:8001`, then restart:
+```text
+BACKEND_URL: http://backend:8001
+```
+
+**Which line names the wrong address?**
+
+**Which service logged nothing?**
+
+```notes
+Change the port, docker compose up --build, upload. The page says it could
+not connect to http://backend:8001. Then docker compose logs backend
+frontend: the backend logged no request at all. The silence is the clue:
+the request never reached it. Fix the port, restart, upload again.
+```
+
+---
+
+### RELEASE · V0.2.0
+## Release `v0.2.0` Through Your CI Job
 
 ```bash
-docker compose up --build
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
-The page now says it could not connect to the backend at that address.
+Your job **builds and pushes** `<user>/…:0.2.0`.
 
-- Which line of the message names the wrong address?
-- Fix the port, restart, and upload again.
-- Check the logs of each service: `docker compose logs backend frontend`.
+> [!TIP] **One Release, now with the API inside.**
 
----
-
-## The course's three Rs
-
-- Repeatability: agreement across successive runs under the same conditions; run locally twice.
-- Replicability: agreement under slightly different conditions; compare local Python with Docker.
-- Reproducibility: agreement under very different conditions, such as independent simulation; discussed conceptually here.
-- Keep code and CSV unchanged across captures. Record environment differences.
-- The [course glossary](../../GLOSSARY.md) governs these meanings.
+```notes
+After the API PR is merged: bump __version__ to 0.2.0 in a PR, merge, tag,
+push the tag. Open the Actions tab: the push job you wrote at home builds
+and pushes the image. Show the new tag on Docker Hub. Anyone can now run
+your command or your API from the same image.
+```
 
 ---
 
-## Last exercise step: compare local and Docker
+### HANDS-ON
+## Hands-On
 
-Decide what must agree before you compare.
+1. **API:** dependencies, `api.py`, `curl`.
+2. **Compose:** both services, upload.
+3. **Fault:** wrong port, find it, fix it.
+4. **PR,** then release `v0.2.0`.
 
-- The limit dates are whole days, so they are compared exactly.
-- Run the command-line tool locally and send the same CSV to the API running in Docker.
-- Compare the dates from `limits.csv` with the API's JSON, and write down the result.
-- If they differ, record Python and library versions for both before changing anything.
+[Exercise](../exercises/session-4.md) steps.
 
-Steps are in §5 of [the exercise](../exercises/session-4.md).
+```notes
+60 minutes: API (15), Compose (15), fault (15), PR and v0.2.0 (15).
+Students whose CI push job is still red release v0.2.0 by hand and fix the
+job at home.
+
+COMMON PROBLEMS:
+  - FastAPI in an extra: "No module named 'fastapi'" in the container
+  - Port 8000 still held by a local uvicorn
+  - Backend never healthy: docker compose logs backend, usually an import
+    error in api.py
+  - 404 on the page: path not /predict or field not "file"
+  - The function only accepts a path, not the uploaded file object
+```
 
 ---
 
-## Hands-on: 40 minutes
+### NEXT SESSION
+## Prepare for Session 5
 
-- 10 minutes: copy the starter files, run the API locally, send a CSV with `curl`.
-- 10 minutes: `docker compose up --build`, upload in the page, compare with `limits.csv`.
-- 15 minutes: the controlled connection fault — find it from the page message and the logs, then fix it.
-- 5 minutes: record what worked in your README.
+**At home:** run your Release with Compose. Compare local and Docker.
 
-Use [the exercise](../exercises/session-4.md) when stuck.
+**Next:** the final showcase in your Backend repo.
 
----
+```notes
+Exercise section 5, about 2 hours, before Session 5. Replace build: . with
+image: <user>/device_analysis:0.2.0 and check the table. Then compare the
+local command, docker run of 0.2.0, and the API: names exact, means to two
+decimals. Write the comparison in the README.
 
-## Checkpoint and presentation preparation
-
-Today's checkpoint: both services run together from your Backend repo.
-
-- Finish the exercise at home (about 2 hours), including the local-versus-Docker comparison.
-- Prepare to demonstrate startup, an upload, your tests and CI, and Releases in Session 5.
-- Keep links to your pull requests, reviews, and CI runs ready.
-
-See the [syllabus](../../SYLLABUS.md) and the [final presentation checklist](../assessment/final-presentation.md).
+Session 5: each group demonstrates startup, an upload, tests and CI,
+Releases on Docker Hub, and the comparisons. Keep links to PRs, reviews and
+CI runs ready. See the final presentation checklist.
+```

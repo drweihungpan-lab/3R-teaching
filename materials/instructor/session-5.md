@@ -20,17 +20,17 @@ Each group demonstrates its working application and shows the evidence in its ow
 
 ## Demo and inspection cues
 
-- Environment: Python 3.12 in an active venv; the dependency declarations in `setup.cfg`; a tagged Release installed from its git URL into a fresh environment, and the command run.
+- Environment: Python 3.12 in an active venv; the dependency declarations in `setup.cfg`; tagged Releases on Docker Hub pushed by the group's CI job, and the command run from a pulled image.
 - Application: an upload through the Frontend page reaches the group's API, which calls the package, and the result appears.
 - Validation: one invalid input is rejected with a message, and the matching test passes.
 - Tests and CI: local pytest passing, and a green GitHub Actions run with the test job switched on for the demonstrated commit.
-- Practical Rs: local run 1 equals local run 2; a Release installed in a fresh environment and a real Docker run agree with the local run, with captures kept.
+- Practical Rs: local run 1 equals local run 2; the pulled Release image (command and API) agrees with the local run, with captures kept.
 - Collaboration: for each student, an authored PR and a substantive review of a teammate's PR in the Backend repo, with permalinks. Sandbox practice does not count.
 
 ## Likely questions and bounded recovery
 
 - A stack that does not start within the slot: inspect the logs once, record the failure honestly, and continue with the remaining evidence rows. Missing evidence fails that row; there is no retry.
-- A Release that cannot be installed: check that the repository is public and the tag was pushed; do not fix it during the slot.
+- A Release that cannot be pulled: check that the Docker Hub repository is public and the image tag exists; do not fix it during the slot.
 - A student without an authored PR or a review: record it as a failed individual row.
 
 ## Rehearsal checklist
