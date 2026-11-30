@@ -67,15 +67,19 @@ app = FastAPI(title="device_analysis API")
 
 @app.get("/health")
 def health():
+    """Report that the API is up."""
     return {"status": "ok"}
 
 
 @app.post("/predict")
 def predict(file: UploadFile = File(...)):
+    """Return the mean daily_count per device of the uploaded CSV."""
     try:
         means = mean_daily_count(file.file)
     except ValueError as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
+        raise HTTPException(
+            status_code=422, detail=f"{file.filename}: {error}"
+        ) from error
     return {
         "devices": [
             {"device_id": device, "mean_daily_count": mean}
@@ -99,7 +103,7 @@ curl http://127.0.0.1:8000/health
 curl -F file=@3R-device-example/data/device_counts.csv http://127.0.0.1:8000/predict
 ```
 
-Expect `{"status":"ok"}`, then three devices with their means (DEV-A about 174.00). Open <http://127.0.0.1:8000/docs> for the page FastAPI generates. Then send a CSV without the `daily_count` column and read the **HTTP 422** message: it is the validation you tested in Session 3.
+Expect `{"status":"ok"}`, then three devices with their means (DEV-A about 174.00). Open <http://127.0.0.1:8000/docs> for the page FastAPI generates. Then send a CSV without the `daily_count` column and read the **HTTP 422** message, for example `bad.csv: no daily_count column in the CSV`: the validation you tested in Session 3, with the uploaded file's name in front.
 
 Stop the server with `Ctrl+C`: Compose needs port 8000 next.
 

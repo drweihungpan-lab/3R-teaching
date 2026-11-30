@@ -143,7 +143,7 @@ def predict(file: UploadFile = File(...)):
     try:
         means = mean_daily_count(file.file)
     except ValueError as error:
-        raise HTTPException(422, str(error))
+        raise HTTPException(422, f"{file.filename}: {error}")
     return {"devices": [...]}
 ```
 
@@ -214,7 +214,7 @@ both want port 8000.
 
 ```text
 HTTP 422
-{"detail": "... has no daily_count column"}
+{"detail": "bad.csv: no daily_count column in the CSV"}
 ```
 
 The Session 3 validation, now **over HTTP.**

@@ -243,7 +243,9 @@ The message says **what is wrong.**
 ```notes
 bad is a CSV without a daily_count column. Without a
 check, pandas raises a KeyError deep inside; with one line in your
-function, the user reads "counts.csv has no daily_count column".
+function, the user reads "no daily_count column in the CSV". Keep the
+message free of the path: in Session 4 the same function receives an
+uploaded file object, and the API adds the file name itself.
 
 We add that check test-first: the next two slides.
 ```
@@ -296,7 +298,7 @@ test_missing_daily_count_column_is_rejected (previous slide) BEFORE
 touching the function. Run pytest -k missing: red, and the failure is a
 KeyError from pandas, not our ValueError. Now add:
     if "daily_count" not in counts.columns:
-        raise ValueError(f"{path} has no daily_count column")
+        raise ValueError("no daily_count column in the CSV")
 Run again: green. Then refactor if anything is untidy, and run make
 test-all to see everything is still green. Students do exactly this cycle
 in exercise section 1.
