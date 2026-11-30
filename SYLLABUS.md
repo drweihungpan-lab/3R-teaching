@@ -149,11 +149,11 @@ In your Backend repo, switch on the pytest job, add one unit test and one integr
 
 **Duration:** 170 minutes
 
-**Core technologies:** FastAPI, Pydantic, Docker Compose, Streamlit (supplied).
+**Core technologies:** FastAPI, uvicorn, Docker Compose, Streamlit (supplied).
 
 ### Topics
 
-- Hour one: adding an API to the Backend repo as an optional install extra; request and response schemas as a contract; one processing function behind two interfaces (command line and API).
+- Hour one: adding an API to the Backend repo, with FastAPI as a regular dependency so the image contains it; the Frontend page's request and response as a contract; one processing function behind two interfaces (command line and API); invalid input as HTTP 422.
 - Hour two: one image, two commands: Compose runs the Session 3 image with `command:` overridden to start the API, and `build: .` during development; container networking and service names such as `http://backend:8000`, readiness, and building the Frontend repo from a pinned release in Compose.
 - Releasing `v0.2.0` through each student's own CI push job.
 - Comparing outputs across repeated local runs and local/container environments (last exercise step).

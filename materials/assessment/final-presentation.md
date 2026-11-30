@@ -58,8 +58,8 @@ Output comparison: use unchanged code and the same CSV bytes for two local runs,
 then compare the local result with the same process in Docker.
 
 - Repeatability: compare local run 1 with local run 2 under the same conditions.
-- Replicability: compare that local result with the same process in Docker, and
-  with a Release installed in a fresh environment.
+- Replicability: compare that local result with the same process in Docker,
+  using a Release image pulled from Docker Hub.
 - Compare cleaned records, identifiers, dates, counts, types, structure, and
   ordering exactly. Preserve nulls; missing is not zero.
 - Apply declared tolerances only to derived decimal values, documented in tests.
@@ -97,7 +97,7 @@ claim that they exist. Use these rows for all groups without adding scores.
 | Mandatory requirement | Evidence to inspect during the presentation |
 | --- | --- |
 | Isolated environment and package setup | Show Python 3.12 in an active `venv`, its interpreter path, dependency declarations in `setup.cfg`, and the installed package working locally. |
-| Tagged Release | Show a git tag for a Release, install it from its git URL into a fresh virtual environment, and run the command-line tool successfully. |
+| Tagged Release | Show a git tag and the matching Docker Hub image tag, the CI job run that pushed it, and run the command-line tool from the pulled image successfully. |
 | Configuration hygiene | Open ignore rules and a shareable `.env.example`; confirm local `.env`, credentials, and `.venv` are kept out of tracked files/history. Explain local versus container configuration without displaying secrets. |
 | Separate package, API, and page | Trace one CSV request from the Frontend page through the API to the processing function. Show that processing is independent of HTTP and the page; explain inputs and returned results. |
 | Real Compose startup and service communication | Observe `docker compose up --build`, running frontend/backend services and backend readiness. Inspect page-to-API HTTP communication over the Compose network, the configured service address, and relevant logs/health responses. |
