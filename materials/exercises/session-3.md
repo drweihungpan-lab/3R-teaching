@@ -223,14 +223,21 @@ A **Release** is one version number shared by a git tag and a Docker Hub image t
    git push origin v0.1.0
    ```
 
-3. Read the template's `Dockerfile` before you build: it installs `requirements.txt`, then the package, and its `ENTRYPOINT` is your command. Then build and run it from your repo's root:
+3. Read the template's `Dockerfile` before you build: it installs `requirements.txt`, then the package, and its `ENTRYPOINT` is your command. First build and run it **locally**, from your repo's root. This image stays on your laptop, so a short name is enough and you do not need a Docker Hub account yet:
 
    ```bash
-   docker build -t <user>/device_analysis:0.1.0 .
-   docker run --rm <user>/device_analysis:0.1.0 --help
+   docker build -t device_analysis .
+   docker run --rm device_analysis --help
    ```
 
-   Docker image names must be **lowercase**.
+   Then run it on the shared data. From the folder that contains `3R-device-example`:
+
+   ```bash
+   cd 3R-device-example
+   docker run --rm -v "$PWD/data:/data" device_analysis --input /data/device_counts.csv
+   ```
+
+   `-v` mounts your `data` folder into the container as `/data`; the container cannot see your files otherwise. Docker image names must be **lowercase**.
 
 4. Log in to Docker Hub with a **personal access token (PAT)**, not your account password:
 
@@ -245,22 +252,16 @@ A **Release** is one version number shared by a git tag and a Docker Hub image t
 
    Keep the token out of files, commits and chat messages. If it leaks, delete it on the same Docker Hub page and create a new one.
 
-5. Push the image:
+5. Back in your repo's root, build again with the **Docker Hub name**, `<user>/<package>:<version>`, and push it:
 
    ```bash
+   docker build -t <user>/device_analysis:0.1.0 .
    docker push <user>/device_analysis:0.1.0
    ```
 
-6. Run your own image on the shared data. From the folder that contains `3R-device-example`:
+   The rebuild is fast because Docker reuses the cached layers from step 3. Docker Hub accepts the push only when the name starts with **your** username.
 
-   ```bash
-   cd 3R-device-example
-   docker run --rm -v "$PWD/data:/data" <user>/device_analysis:0.1.0 --input /data/device_counts.csv
-   ```
-
-   `-v` mounts your `data` folder into the container as `/data`; the container cannot see your files otherwise.
-
-7. Add a **Release** section to your repo's README: the `docker run` command above and the output you expect. Open `https://hub.docker.com/r/<user>/device_analysis` and check the tag `0.1.0` is there.
+6. Add a **Release** section to your repo's README: the `docker run` command from step 3, with the image name `<user>/device_analysis:0.1.0`, and the output you expect. Open `https://hub.docker.com/r/<user>/device_analysis` and check the tag `0.1.0` is there.
 
 | Symptom | Fix |
 | --- | --- |

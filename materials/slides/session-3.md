@@ -440,22 +440,60 @@ repo is found by bots within minutes: revoke it immediately if it happens.
 
 ---
 
+### ANALOGY
+## Back at the Bubble Tea Shop: Seal the Recipe
+
+```text
+the written recipe          → Dockerfile
+a sealed tea kit            → image
+  (tea, syrup, pearls, all measured and packed)
+a cup made from the kit     → container
+the central warehouse       → Docker Hub
+```
+
+**One kit, many cups.** Every cup tastes the same.
+
+```notes
+Back to the shop from Session 1. You open a branch in Hsinchu. Sending the
+written recipe is not enough: their tea leaves and syrup are different. So
+you send a sealed kit: every ingredient already measured and packed.
+
+- The kit is the IMAGE. It is sealed: nobody changes it, it does nothing by
+  itself sitting on the shelf, and every branch gets the identical kit.
+- A cup made from it is a CONTAINER. It is live: you make it, someone drinks
+  it, you throw the cup away. Making a cup never changes the kit, and one
+  kit makes as many cups as you want, side by side.
+- The recipe card is the Dockerfile: how to pack the kit.
+- The warehouse is Docker Hub: branches order kits by name.
+
+Ask: "If a customer spills a cup, is the kit ruined?" No: throw the cup
+away (--rm) and make another from the same kit.
+```
+
+---
+
 ### TOOLS · DOCKER
 ## Image and Container
 
 ```text
-Dockerfile  → the build instructions
-image       → Python + dependencies + your package
-container   → a running copy of the image
+Dockerfile  → the build instructions        (recipe)
+image       → Python + dependencies +       (sealed kit)
+              your package, frozen
+container   → a running copy of the image   (one cup)
 ```
 
-**Build once, run anywhere** Docker runs.
+**Image:** sealed, on disk, never changes.
+**Container:** running, temporary, made from an image.
 
 ```notes
-The Dockerfile is a list of build instructions. docker build follows it
-once and freezes the result into an image: Python, your dependencies and your
-package, frozen. docker run starts a container from the image: a running
-copy that disappears when it stops (--rm).
+Now the same thing in Docker words. docker build follows the Dockerfile
+once and freezes the result into an image: Python, your dependencies and
+your package. docker run starts a container from the image: a running copy
+that disappears when it stops (--rm). Run docker run twice and you get two
+containers from one image; neither changes the image.
+
+Quick check: docker images lists your kits; docker ps lists the cups being
+made right now.
 
 The venv froze your packages on one laptop. The image freezes the Python
 too, and travels.
@@ -493,14 +531,14 @@ the image name in docker run is passed to it as arguments, like --input.
 ---
 
 ### TOOLS · DOCKER BUILD
-## `docker build`
+## `docker build`: First on Your Laptop
 
 ```bash
-docker build -t <user>/device_analysis:0.1.0 .
-docker run --rm <user>/device_analysis:0.1.0 --help
+docker build -t device_analysis .
+docker run --rm device_analysis --help
 ```
 
-`-t` names the image: **user / package : version.**
+`-t` names the image. **Local only:** no account needed yet.
 
 Lowercase only.
 
@@ -509,9 +547,9 @@ Run it live on the Reference repo. The final "." is the build context: the
 folder Docker reads the Dockerfile and files from. .dockerignore keeps
 tests/ and build files out.
 
-The name has three parts: your Docker Hub username, the package, and the
-version. Image names must be lowercase, or you get "repository name must be
-lowercase".
+This first build stays on your laptop, so a short local name is enough:
+check it builds and runs before you touch Docker Hub. Image names must be
+lowercase, or you get "repository name must be lowercase".
 ```
 
 ---
@@ -522,7 +560,7 @@ lowercase".
 ```bash
 cd 3R-device-example
 docker run --rm -v "$PWD/data:/data" \
-  <user>/device_analysis:0.1.0 \
+  device_analysis \
   --input /data/device_counts.csv
 ```
 
@@ -593,17 +631,23 @@ the CI job at home you make a second token for GitHub Actions.
 ---
 
 ### RELEASE · PUSH
-## Push to Docker Hub
+## Build and Push to Docker Hub
 
 ```bash
+docker build -t <user>/device_analysis:0.1.0 .
 docker push <user>/device_analysis:0.1.0
 ```
 
-Your image now has a **public page** on Docker Hub.
+The Docker Hub name is **user / package : version.**
 
 > [!CAUTION] **Synthetic data only.** Images are public.
 
 ```notes
+Now that you are logged in, build again with the full name: your Docker Hub
+username, the package, and the version. The rebuild is fast, because Docker
+reuses the cached layers from the local build. Docker Hub only accepts a
+push to a name that starts with your own username.
+
 docker push uploads the layers; the first push creates the repository,
 public by default.
 
@@ -681,7 +725,7 @@ Not done in this course; know they exist.
 
 1. **Tests:** parametrize, TDD, integration, locally.
 2. **CI:** switch on `test-pytest`, PR, red, then green.
-3. **Release:** build, tag, push `0.1.0`.
+3. **Release:** build locally, log in, build and push `0.1.0`.
 4. **Peer test:** your partner's image.
 
 [Exercise](../exercises/session-3.md) steps.
