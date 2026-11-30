@@ -8,8 +8,8 @@ Students first write one unit and one integration test for the function they add
 - **Pairing plan.** Pair students across groups and, where possible, across platforms (a Windows/WSL student with a Mac student), so the peer test really changes the machine. Post the pairs in a new pinned Sandbox issue **Session 3 check-in**; students post their peer-test evidence there. With an odd number, make one group of three that tests round-robin.
 - The Reference Backend repo [device_analysis_demo](https://github.com/drweihungpan-lab/device_analysis_demo) has the end of Session 2 on its `feature/device-summary` branch and the end of Session 3 on `session-3` (tests, the missing-column check, `0.1.0`; no push job, which stays private until the take-home is due). Start the demo from `feature/device-summary`: `mean_daily_count(path)` returns `{device_id: mean}`, and `device_analysis --input` prints `DEV-A 174.00`, `DEV-B 209.94`, `DEV-C 254.77` on `../3R-device-example/data/device_counts.csv`. Its template tests still import `hello_world`: keep it that way, so switching on `test-pytest` fails for real in the demo.
 - Rehearse on the Reference repo: replace the two tests with the exercise's unit and integration tests, plus `tests/data/counts.csv` and the missing-column check; `make format`; `make test-all` locally; then switch on the job, open the PR, and do the controlled red and green.
-- Rehearse the Release by hand: `__version__ = "0.1.0"`, merge, `git tag v0.1.0`, push the tag, `docker build --platform linux/amd64 -t <you>/device_analysis:0.1.0 .`, `docker login`, `docker push`. Pull it on a **second machine** (ideally Windows/WSL) and run it with `-v` on the shared data. Delete the rehearsal tag on Docker Hub afterwards if you want a clean live demo.
-- The classroom network must allow Docker Hub. A `python:3.10-slim` base pull is about 50 MB per student; pre-pull it on the instructor machine and warn students to pull it at home (`docker pull --platform linux/amd64 python:3.10-slim`).
+- Rehearse the Release by hand: `__version__ = "0.1.0"`, merge, `git tag v0.1.0`, push the tag, `docker build -t <you>/device_analysis:0.1.0 .`, `docker login -u <you>` with a PAT, `docker push`. Pull it on a **second machine** (ideally Windows/WSL) and run it with `-v` on the shared data. Delete the rehearsal tag on Docker Hub afterwards if you want a clean live demo.
+- The classroom network must allow Docker Hub. A `python:3.10-slim` base pull is about 50 MB per student; pre-pull it on the instructor machine and warn students to pull it at home (`docker pull python:3.10-slim`).
 - Prepare the "works locally" demo for the CI failures slide: a test that reads `../3R-device-example/data/device_counts.csv` passes locally and fails in CI with `FileNotFoundError`.
 
 ## 170-minute run sheet
@@ -24,8 +24,8 @@ Students first write one unit and one integration test for the function they add
 | 44–50 | Why CI fails | Why CI Fails (1/2) and (2/2); Secrets Stay Out of the Repo | A real failure, lint, works-locally (uncommitted file, missing requirement, path outside the repo), secrets. Show the prepared path failure. |
 | 50–60 | Break | | 10 minutes. |
 | 60–72 | Image vs container | Image and Container; Read the Template's Dockerfile | The Dockerfile is the instructions, the image the frozen result (Python, dependencies, package), a container a running copy. |
-| 72–84 | Build and run | `docker build`; Why `linux/amd64`?; `docker run -v`: Give It Your Data | Build live with `--platform linux/amd64`; run `--help`, then on the shared data with `-v`. |
-| 84–96 | Release | One Version, Three Places; Push to Docker Hub | `__version__` → `v0.1.0` → `:0.1.0`; `docker login`, `docker push`; show the Docker Hub page. |
+| 72–84 | Build and run | `docker build`; `docker run -v`: Give It Your Data | Build live; run `--help`, then on the shared data with `-v`. |
+| 84–96 | Release | One Version, Three Places; Log In with a Token; Push to Docker Hub | `__version__` → `v0.1.0` → `:0.1.0`; create a PAT on Docker Hub, `docker login -u`, `docker push`; show the Docker Hub page. |
 | 96–106 | Demo | Demo: A Classmate Pulls It; The Peer Test Is Replicability | A student pulls your image on their laptop and reads the output aloud; compare with the README. |
 | 106–110 | Mature path | Optional: What a Mature Release Adds | PyPI, multi-arch, and `pip install git+…@v0.1.0` in one slide; not done in this course. |
 | 110–170 | Hands-on | Hands-On; Prepare for Session 4 | [Exercise](../exercises/session-3.md) §§1–4: tests locally (15), CI with the PR and red → green (15), build/tag/push (20), peer test (10). §4 may finish at home; §5 is at home. |
@@ -36,7 +36,7 @@ Students first write one unit and one integration test for the function they add
 - Running `make test-pytest` locally in a repo where `hello_world` was replaced: `ImportError: cannot import name 'hello_world'` in both template tests. Students who kept `hello_world` see green; they still replace the tests.
 - After the exercise the Reference repo gives `6 passed` (five unit, counting each parametrize case, and one integration). The controlled failure shows `assert '176.00' in 'DEV-A  175.00\nDEV-B  210.00\n'` (the exact text depends on how the command prints).
 - `docker run --rm <user>/device_analysis:0.1.0 --help` prints the click help: the `ENTRYPOINT` is the command, so arguments after the image name go to it.
-- On Apple Silicon, `--platform linux/amd64` builds under emulation: slower, but it works. Without the flag, a Windows partner gets `no matching manifest for linux/amd64`.
+- Students build without `--platform`. If an Apple Silicon student's image fails on a Windows partner with `no matching manifest for linux/amd64`, they rebuild with `--platform linux/amd64` and push again (the exercise's troubleshooting table says so). The CI push job builds on `ubuntu-latest`, which is amd64.
 - The peer test on the shared data should print the same three means as the README. A **no match** is a finding, not a failure: ask what differs (a different tag, a stale local build, an unpushed change).
 
 ## Common failures
@@ -99,7 +99,7 @@ Notes for helping students:
 
 - [ ] `make test-pytest` on the Reference repo shows the `ImportError`; after the new tests, `make test-all` passes locally, and after switching on `test-pytest` both checks are green.
 - [ ] The controlled failure produces red, then green on the same PR.
-- [ ] `v0.1.0` is tagged, and `<you>/device_analysis:0.1.0` is on Docker Hub, built for `linux/amd64`.
+- [ ] `v0.1.0` is tagged, and `<you>/device_analysis:0.1.0` is on Docker Hub.
 - [ ] A second machine pulls and runs the image with `-v` and prints the three means.
 - [ ] The reference CI push job is green on a `v*` tag in a scratch repo, with the two secrets set.
 - [ ] The Session 3 check-in issue exists, is pinned, and lists the pairs.

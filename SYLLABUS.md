@@ -137,12 +137,12 @@ In your Backend repo, create one virtual environment, install the dependencies a
 - pytest, `pytest.mark.parametrize` for many cases in one test, explicit numerical tolerances with `pytest.approx`, and invalid input that fails with a clear message.
 - Test-driven development: write the test first, see it fail (red), make it pass (green), then refactor.
 - What CI needs (everything committed to the repo), switching on the commented-out test job, and why CI fails: a real failure, lint, "works on my machine" (an uncommitted file, a missing requirement, a path outside the repo), and secrets that stay out of the repo.
-- Images and containers; reading the template's Dockerfile; `docker build --platform linux/amd64`; `docker run -v` to give the container data.
+- Images and containers; reading the template's Dockerfile; `docker build`; logging in to Docker Hub with a personal access token; `docker run -v` to give the container data.
 - A Release: one version number shared by the git tag (`v0.1.0`) and the Docker Hub image tag (`<user>/<package>:0.1.0`), pushed with `docker login` and `docker push` ([decision record](docs/adr/0003-release-a-docker-image-on-docker-hub.md)). PyPI, multi-architecture images, and `pip install git+…@v0.1.0` are shown as what a mature package would add.
 
 ### Guided practice
 
-In your Backend repo, add one unit test and one integration test for your own function and run them locally. Then switch on the pytest job, open a pull request, and watch a controlled failing test turn CI red, then green. Tag `v0.1.0`, build your image for `linux/amd64`, and push it to Docker Hub. Pull and run an assigned partner's image on the shared data and post the command, output, and match or no match in the Sandbox's Session 3 check-in issue (this may finish at home). At home, write the CI job that builds and pushes your image when a `v*` tag is pushed, release `v0.1.1` through it, and ask your partner to re-test. Finish the exercise at home (about 2 hours).
+In your Backend repo, add one unit test and one integration test for your own function and run them locally. Then switch on the pytest job, open a pull request, and watch a controlled failing test turn CI red, then green. Tag `v0.1.0`, build your image, log in with a personal access token, and push it to Docker Hub. Pull and run an assigned partner's image on the shared data and post the command, output, and match or no match in the Sandbox's Session 3 check-in issue (this may finish at home). At home, write the CI job that builds and pushes your image when a `v*` tag is pushed, release `v0.1.1` through it, and ask your partner to re-test. Finish the exercise at home (about 2 hours).
 
 **Progress checkpoint:** before Session 4, each student has passing local tests and green CI in their Backend repo with a reviewed pull request, `0.1.0` on Docker Hub, a partner's match evidence in the check-in issue, and a green CI push job for `v0.1.1`.
 
