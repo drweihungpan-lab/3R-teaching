@@ -91,32 +91,58 @@ def test_mean_of_one_device(tmp_path, counts, expected):
 
 Run them: `pytest tests/unit -v`.
 
-### Test first: invalid input (TDD)
+### Invalid input must fail clearly
 
-Now add a behavior **test-first**: red, green, refactor.
+A CSV without a `daily_count` column should stop with a clear message, not a pandas `KeyError` from deep inside. Add the test:
+
+```python
+def test_missing_daily_count_column_is_rejected(tmp_path):
+    bad = tmp_path / "bad.csv"
+    bad.write_text("device_id,date\nA,2025-01-01\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="daily_count"):
+        mean_daily_count(bad)
+```
+
+and the check, right after reading the CSV in your function:
+
+```python
+    if "daily_count" not in counts.columns:
+        raise ValueError("no daily_count column in the CSV")
+```
+
+Run `pytest -k missing`: `1 passed`.
+
+### Test first: one day, two rows (TDD)
+
+Now add a behavior **test-first**: red, green, refactor. The rule: two rows with the same device and the same date are two partial records of **one** day, so their counts are added up.
 
 1. **Red.** Add this test to the same file **before** changing your function:
 
    ```python
-   def test_missing_daily_count_column_is_rejected(tmp_path):
-       bad = tmp_path / "bad.csv"
-       bad.write_text("device_id,date\nA,2025-01-01\n", encoding="utf-8")
-       with pytest.raises(ValueError, match="daily_count"):
-           mean_daily_count(bad)
+   def test_same_date_counts_as_one_day(tmp_path):
+       path = tmp_path / "counts.csv"
+       path.write_text(
+           "device_id,date,daily_count\n"
+           "A,2025-01-01,4\n"
+           "A,2025-01-01,6\n"
+           "A,2025-01-02,10\n",
+           encoding="utf-8",
+       )
+       assert mean_daily_count(path) == {"A": pytest.approx(10)}
    ```
 
-   Run `pytest -k missing`. It fails: pandas raises a `KeyError`, not the clear `ValueError` you want. A test you have seen fail is a test that can catch a bug.
+   Day 1 is 4 + 6 = 10 and day 2 is 10, so the mean is 10. Run `pytest -k same_date`. It fails with `assert {'A': 6.666666666666667} == {'A': 10 ± 1.0e-05}`: your function takes the mean over rows, so it counts three days. A test you have seen fail is a test that can catch a bug.
 
-2. **Green.** Add the least code that passes, right after reading the CSV in your function:
+2. **Green.** Add the least code that passes: replace the last line of your function with
 
    ```python
-       if "daily_count" not in counts.columns:
-           raise ValueError("no daily_count column in the CSV")
+       per_day = counts.groupby(["device_id", "date"])["daily_count"].sum()
+       return per_day.groupby("device_id").mean().to_dict()
    ```
 
-   Run `pytest -k missing` again: `1 passed`.
+   Run `pytest -k same_date` again: `1 passed`.
 
-3. **Refactor.** Tidy the names or the message if you like, and run `pytest` to check that every test is still green.
+3. **Refactor.** Tidy the names if you like, and run `pytest` to check that every test is still green. The shared data has no repeated dates, so `device_analysis --input` still prints the same means.
 
 ### An integration test: the whole command, on a committed file
 

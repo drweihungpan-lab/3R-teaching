@@ -74,9 +74,13 @@ tests for the behavior you declared, not a correct model.
 ```python
 def test_mean_daily_count_per_device(tmp_path):
     path = tmp_path / "counts.csv"
-    path.write_text("device_id,date,daily_count\n"
-                    "A,2025-01-01,1\nA,2025-01-02,2\n"
-                    "B,2025-01-01,10\n")
+    path.write_text(
+        "device_id,date,daily_count\n"
+        "A,2025-01-01,1\n"
+        "A,2025-01-02,2\n"
+        "B,2025-01-01,10\n",
+        encoding="utf-8",
+    )
     assert mean_daily_count(path) == {
         "A": pytest.approx(1.5),
         "B": pytest.approx(10),
@@ -85,16 +89,16 @@ def test_mean_daily_count_per_device(tmp_path):
 
 **One function.** An input small enough to **check by hand.**
 
-Fast, and points at one place.
-
 ```notes
 The test writes three rows: A has 1 and 2 (mean 1.5), B has 10. You can
-check the answer in your head; that is the point. tmp_path is a fresh,
+check the answer in your head; that is the point. Unit tests are fast, and
+a failure points at one place. tmp_path is a fresh,
 empty folder that pytest gives each test, so tests never share files. A unit test calls one function
 directly, with no command line and no real data file. When it fails, you
 know exactly which function to open.
 
-Lives in tests/unit/.
+Lives in tests/unit/; copied from tests/unit/test_device_analysis.py in the
+Reference repo.
 ```
 
 ---
@@ -247,7 +251,11 @@ function, the user reads "no daily_count column in the CSV". Keep the
 message free of the path: in Session 4 the same function receives an
 uploaded file object, and the API adds the file name itself.
 
-We add that check test-first: the next two slides.
+The check is two lines right after reading the CSV:
+    if "daily_count" not in counts.columns:
+        raise ValueError("no daily_count column in the CSV")
+
+Next we add a behavior test-first: the next two slides.
 ```
 
 ---
@@ -272,36 +280,51 @@ Green: the smallest change that makes it pass. Refactor: rename, simplify,
 remove duplication, with the tests as a safety net.
 
 TDD is a working habit, not a rule for every line. It fits best when the
-expected behavior is clear before you start, like a validation rule.
+expected behavior is clear before you start, like a rule for repeated
+dates.
 ```
 
 ---
 
 ### EXAMPLE · TDD
-## TDD in Practice: The Missing Column
+## TDD in Practice: One Day, Two Rows
 
-```text
-$ pytest -k missing      red
-FAILED ... KeyError: 'daily_count'
-
-  add the check in mean_daily_count
-
-$ pytest -k missing      green
-1 passed
+```python
+def test_same_date_counts_as_one_day(tmp_path):
+    path = tmp_path / "counts.csv"
+    path.write_text(
+        "device_id,date,daily_count\n"
+        "A,2025-01-01,4\n"
+        "A,2025-01-01,6\n"
+        "A,2025-01-02,10\n",
+        encoding="utf-8",
+    )
+    assert mean_daily_count(path) == {"A": pytest.approx(10)}
 ```
 
-**Test first.** Then the **two lines** that make it pass.
+```text
+$ pytest -k same_date    red     {'A': 6.67} != {'A': 10}
+$ pytest -k same_date    green   1 passed
+```
 
 ```notes
-Live on the Reference repo, locally. Write
-test_missing_daily_count_column_is_rejected (previous slide) BEFORE
-touching the function. Run pytest -k missing: red, and the failure is a
-KeyError from pandas, not our ValueError. Now add:
-    if "daily_count" not in counts.columns:
-        raise ValueError("no daily_count column in the CSV")
-Run again: green. Then refactor if anything is untidy, and run make
-test-all to see everything is still green. Students do exactly this cycle
-in exercise section 1.
+Live on the Reference repo, locally. The rule we declare: two rows with the
+same device and date are two partial records of ONE day, so they are added
+up. Day 1 is 4 + 6 = 10, day 2 is 10: the mean is 10. Today the function
+takes the mean over rows, so it counts three days: (4 + 6 + 10) / 3 = 6.67.
+
+Write the test BEFORE touching the function. Run pytest -k same_date: red,
+AssertionError: assert {'A': 6.666666666666667} == {'A': 10 ± 1.0e-05}.
+The test can fail, and it fails for the reason we expect. Now replace the
+last line of mean_daily_count with:
+    per_day = counts.groupby(["device_id", "date"])["daily_count"].sum()
+    return per_day.groupby("device_id").mean().to_dict()
+Run again: green. Then make test-all: everything is still green, and the
+shared data gives the same three means (it has no repeated dates).
+
+Ask the room: is summing right? Another study might keep one row, or
+reject the file. The test does not decide that; it records what you
+decided. Students do exactly this cycle in exercise section 1.
 ```
 
 ---
