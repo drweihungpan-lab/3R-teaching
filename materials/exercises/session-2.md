@@ -125,6 +125,7 @@ Session 3 ends with you pushing a Docker image that a classmate pulls and runs. 
 | `permission denied ... docker.sock` | Restart Docker Desktop, then close and reopen the terminal. |
 | `Cannot connect to the Docker daemon` | Start Docker Desktop and wait until it shows **Engine running**. |
 | Installer asks to enable virtualization or WSL | Follow its prompt and restart; ask in the check-in issue if it still fails. |
+| Mac: `error getting credentials ... "docker-credential-desktop": executable file not found in $PATH` | Docker Desktop's helper tools are not on your PATH. In Docker Desktop open **Settings → Advanced**, choose **System**, and apply; or add `export PATH="$PATH:/Applications/Docker.app/Contents/Resources/bin"` to `~/.zshrc` and open a new terminal. Do not delete `credsStore` from `~/.docker/config.json`. |
 
 ## Checkpoint
 
