@@ -4,8 +4,9 @@
 **Today:** Tests guard your code. CI runs them for you. A classmate runs your Release.
 
 ```notes
-Today has two halves. Before the break: tests and CI, on the function you
-wrote in Session 2. After the break: Docker and your first Release. The day
+Today has two halves. Before the break: first tests, on the function you
+wrote in Session 2, run on your laptop; then CI, which runs the same tests
+on GitHub. After the break: Docker and your first Release. The day
 ends with a classmate pulling your image onto their machine and checking
 that it gives the same answer as yours.
 ```
@@ -16,8 +17,8 @@ that it gives the same answer as yours.
 ## Today's Plan
 
 1. **Why test:** unit and integration
-2. **pytest** and CI
-3. **Why CI fails**
+2. **pytest:** fixtures, tolerance, bad input
+3. **CI,** and why it fails
 4. **Image and container**
 5. **Release** on Docker Hub
 6. **Hands-on** and the peer test
@@ -27,48 +28,6 @@ No timings on purpose. Everything happens in your own Backend repo, on the
 function you added in Session 2. Docker Desktop and a Docker Hub account
 were Session 2 homework: anyone without them pairs with a neighbour for the
 Docker part of the hands-on.
-```
-
----
-
-### ANALOGY
-## Back at the Bubble Tea Shop
-
-**A customer orders a tea with −20% sugar.**
-
-**What do you do?**
-
-```notes
-Ask 2–3 students. Steer toward: you refuse clearly ("sugar must be 0–100%")
-instead of making something odd. A shop that checks its orders before
-making them protects every customer. Tests do that for code: they state
-what is allowed and what must come out.
-```
-
----
-
-### FAILURE MODES · STAGE 5
-## Stage 5: Tests and CI
-
-```text
-FAILED test_limit_dates_are_pinned
-3 failed, 3 passed     CI: red
-```
-
-The same "cleanup" from Stage 4 now arrives as a **pull request**.
-
-> [!TIP] **CI catches the bug before it reaches** `main`.
-
-```notes
-Device example, Stage 5 (the 3R-device-example repo, stage-5-tests-ci).
-Stage 4's package gains six tests; one pins the expected limit date for
-each device on the fixed synthetic data (DEV-A 2026-06-30, DEV-B 2026-04-01,
-DEV-C 2026-01-16). The "drop zero-count days" cleanup that silently changed
-the dates in Stage 4 now arrives as a pull request, and CI turns red on
-exactly that bug. main stays green.
-
-Show the demo branch demo/cleanup-drops-zero-days and its red PR in the
-Actions tab. Today you build the same guard around your own function.
 ```
 
 ---
@@ -86,8 +45,6 @@ source: a hand calculation, a value you checked once and pinned. If you
 copy the expected value from today's output without checking it, the test
 only proves the code still does what it does.
 
-Back to the shop: the recipe card says how much sugar; the test checks
-every cup against the card.
 ```
 
 ---
@@ -199,11 +156,10 @@ A failure shows **expected and actual** side by side.
 
 ```notes
 Your repo has tests/unit and tests/integration; make test-pytest runs both
-(the same command CI runs). -q is quiet: one dot per pass, F per failure.
--k selects tests by name.
+-q is quiet: one dot per pass, F per failure. -k selects tests by name.
 
-Live on the Reference repo: switch on the test-pytest job, run
-make test-pytest, and show the ImportError: the template tests still import
+Live on the Reference repo, locally: run make test-pytest and show the
+ImportError: the template tests still import
 hello_world, which Session 2 replaced. A real failure: the tests describe
 code that no longer exists.
 ```
@@ -273,13 +229,40 @@ Test the **bad cases** as deliberately as the good ones.
 The message says **what is wrong.**
 
 ```notes
-The −20% sugar order. bad is a CSV without a daily_count column. Without a
+bad is a CSV without a daily_count column. Without a
 check, pandas raises a KeyError deep inside; with one line in your
 function, the user reads "counts.csv has no daily_count column".
 
 The code to add is in the exercise:
     if "daily_count" not in counts.columns:
         raise ValueError(f"{path} has no daily_count column")
+```
+
+---
+
+### FAILURE MODES · STAGE 5
+## Stage 5: CI Catches the Cleanup
+
+```text
+FAILED test_limit_dates_are_pinned
+3 failed, 3 passed     CI: red
+```
+
+The same "cleanup" from Stage 4 now arrives as a **pull request**.
+
+> [!TIP] **CI catches the bug before it reaches** `main`.
+
+```notes
+Device example, Stage 5 (the 3R-device-example repo, stage-5-tests-ci).
+Stage 4's package gains six tests; one pins the expected limit date for
+each device on the fixed synthetic data (DEV-A 2026-06-30, DEV-B 2026-04-01,
+DEV-C 2026-01-16). The "drop zero-count days" cleanup that silently changed
+the dates in Stage 4 now arrives as a pull request, and CI turns red on
+exactly that bug. main stays green.
+
+This opens the CI part: your tests now exist and pass on your laptop; CI
+runs them on every push. Show the demo branch demo/cleanup-drops-zero-days
+and its red PR in the Actions tab.
 ```
 
 ---
@@ -372,16 +355,16 @@ repo is found by bots within minutes: revoke it immediately if it happens.
 ## Image and Container
 
 ```text
-Dockerfile  → recipe card
-image       → sealed cup, ready to hand over
-container   → the tea being drunk
+Dockerfile  → the build instructions
+image       → Python + dependencies + your package
+container   → a running copy of the image
 ```
 
 **Build once, run anywhere** Docker runs.
 
 ```notes
-Back to the shop. The Dockerfile is the recipe. docker build follows it
-once and seals the result into an image: Python, your dependencies and your
+The Dockerfile is a list of build instructions. docker build follows it
+once and freezes the result into an image: Python, your dependencies and your
 package, frozen. docker run starts a container from the image: a running
 copy that disappears when it stops (--rm).
 
@@ -603,15 +586,15 @@ Not done in this course; know they exist.
 ### HANDS-ON
 ## Hands-On
 
-1. **Tests:** switch on `test-pytest`; one unit, one integration test; PR.
-2. **Red, then green.**
+1. **Tests:** one unit, one integration test, locally.
+2. **CI:** switch on `test-pytest`, PR, red, then green.
 3. **Release:** build, tag, push `0.1.0`.
 4. **Peer test:** your partner's image.
 
 [Exercise](../exercises/session-3.md) steps.
 
 ```notes
-60 minutes: tests and PR (20), red then green (10), build/tag/push (20),
+60 minutes: tests locally (15), CI with the PR and red then green (15), build/tag/push (20),
 peer test (10). The peer test may finish at home. Pairs are in the pinned
 Session 3 check-in issue; post command, output and match there.
 

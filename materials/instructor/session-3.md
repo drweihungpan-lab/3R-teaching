@@ -1,13 +1,13 @@
 # Session 3 instructor notes: tests, CI, and a Docker Hub Release
 
-Students switch on the commented-out `test-pytest` job, write one unit and one integration test for the function they added in Session 2, watch CI turn red and green, push their first Release as a Docker image, and test an assigned partner's image. At home they write the CI push job themselves. Use the [slides](../slides/session-3.md), [guided exercise](../exercises/session-3.md), the [glossary](../../GLOSSARY.md) and [ADR 0003](../../docs/adr/0003-release-a-docker-image-on-docker-hub.md).
+Students first write one unit and one integration test for the function they added in Session 2 and run them locally; then they switch on the commented-out `test-pytest` job and watch CI turn red and green. They push their first Release as a Docker image, and test an assigned partner's image. At home they write the CI push job themselves. Use the [slides](../slides/session-3.md), [guided exercise](../exercises/session-3.md), the [glossary](../../GLOSSARY.md) and [ADR 0003](../../docs/adr/0003-release-a-docker-image-on-docker-hub.md).
 
 ## Prepare before class
 
 - Check the Session 2 check-in issue: every student has a merged PR, a `hello-world` screenshot and a Docker Hub username. Message anyone missing Docker now; they pair with a neighbour for §3 in class.
 - **Pairing plan.** Pair students across groups and, where possible, across platforms (a Windows/WSL student with a Mac student), so the peer test really changes the machine. Post the pairs in a new pinned Sandbox issue **Session 3 check-in**; students post their peer-test evidence there. With an odd number, make one group of three that tests round-robin.
 - The Reference Backend repo [device_analysis_demo](https://github.com/drweihungpan-lab/device_analysis_demo) needs its `feature/device-summary` change merged: `mean_daily_count(path)` returns `{device_id: mean}`, and `device_analysis --input` prints `DEV-A 174.00`, `DEV-B 209.94`, `DEV-C 254.77` on `../3R-device-example/data/device_counts.csv`. Its template tests still import `hello_world`: keep it that way, so switching on `test-pytest` fails for real in the demo.
-- Rehearse on the Reference repo: switch on the job; replace the two tests with the exercise's unit and integration tests, plus `tests/data/counts.csv` and the missing-column check; `make format`; `make test-all`; the controlled red and green.
+- Rehearse on the Reference repo: replace the two tests with the exercise's unit and integration tests, plus `tests/data/counts.csv` and the missing-column check; `make format`; `make test-all` locally; then switch on the job, open the PR, and do the controlled red and green.
 - Rehearse the Release by hand: `__version__ = "0.1.0"`, merge, `git tag v0.1.0`, push the tag, `docker build --platform linux/amd64 -t <you>/device_analysis:0.1.0 .`, `docker login`, `docker push`. Pull it on a **second machine** (ideally Windows/WSL) and run it with `-v` on the shared data. Delete the rehearsal tag on Docker Hub afterwards if you want a clean live demo.
 - The classroom network must allow Docker Hub. A `python:3.10-slim` base pull is about 50 MB per student; pre-pull it on the instructor machine and warn students to pull it at home (`docker pull --platform linux/amd64 python:3.10-slim`).
 - Prepare the "works locally" demo for the CI failures slide: a test that reads `../3R-device-example/data/device_counts.csv` passes locally and fails in CI with `FileNotFoundError`.
@@ -16,23 +16,22 @@ Students switch on the commented-out `test-pytest` job, write one unit and one i
 
 | Clock | Mode | Slides | Delivery |
 | --- | --- | --- | --- |
-| 0–8 | Opening | Back at the Bubble Tea Shop; Stage 5: Tests and CI | A customer orders −20% sugar: what do you do? Then the device example's "cleanup" PR failing CI. |
-| 8–15 | Why test | Why Test? ×2 | Tests state expectations written down in advance; a test is a guard on `main`, not a proof. |
-| 15–27 | Unit vs integration | Unit Tests: One Function, Tiny Input; Integration Tests: The Whole Command; Which One Fails? | The template's two tests call the same function: they are not a real unit/integration pair. |
-| 27–37 | pytest | pytest Finds Your Tests; Fixtures Build Inputs Once; Exact or Approximate?; Invalid Input Must Fail Clearly | Live on the Reference repo: switch on the job, see the `ImportError`, write both tests. |
-| 37–43 | What CI needs | What CI Needs | Read `github_actions.yml` top to bottom: trigger, runner, checkout, Python, install, run. |
-| 43–50 | Why CI fails | Why CI Fails (1/2) and (2/2); Secrets Stay Out of the Repo | A real failure, lint, works-locally (uncommitted file, missing requirement, path outside the repo), secrets. Show the prepared path failure. |
+| 0–10 | Why test | Today's Plan; Why Test? ×2 | Tests first, CI after: nothing about CI until 36. Tests state expectations written down in advance; a test guards behavior, it is not a proof. |
+| 10–24 | Unit vs integration | Unit Tests: One Function, Tiny Input; Integration Tests: The Whole Command; Which One Fails? | The template's two tests call the same function: they are not a real unit/integration pair. |
+| 24–36 | pytest | pytest Finds Your Tests; Fixtures Build Inputs Once; Exact or Approximate?; Invalid Input Must Fail Clearly | Live on the Reference repo, locally: `make test-pytest`, see the `ImportError`, write both tests, `make test-all`. |
+| 36–44 | CI | Stage 5: CI Catches the Cleanup; What CI Needs | The device example's "cleanup" PR failing CI. Then read `github_actions.yml` top to bottom and switch on `test-pytest`. |
+| 44–50 | Why CI fails | Why CI Fails (1/2) and (2/2); Secrets Stay Out of the Repo | A real failure, lint, works-locally (uncommitted file, missing requirement, path outside the repo), secrets. Show the prepared path failure. |
 | 50–60 | Break | | 10 minutes. |
-| 60–72 | Image vs container | Image and Container; Read the Template's Dockerfile | Bubble tea: the recipe card (Dockerfile), the sealed cup (image), the tea being drunk (container). |
+| 60–72 | Image vs container | Image and Container; Read the Template's Dockerfile | The Dockerfile is the instructions, the image the frozen result (Python, dependencies, package), a container a running copy. |
 | 72–84 | Build and run | `docker build`; Why `linux/amd64`?; `docker run -v`: Give It Your Data | Build live with `--platform linux/amd64`; run `--help`, then on the shared data with `-v`. |
 | 84–96 | Release | One Version, Three Places; Push to Docker Hub | `__version__` → `v0.1.0` → `:0.1.0`; `docker login`, `docker push`; show the Docker Hub page. |
 | 96–106 | Demo | Demo: A Classmate Pulls It; The Peer Test Is Replicability | A student pulls your image on their laptop and reads the output aloud; compare with the README. |
 | 106–110 | Mature path | Optional: What a Mature Release Adds | PyPI, multi-arch, and `pip install git+…@v0.1.0` in one slide; not done in this course. |
-| 110–170 | Hands-on | Hands-On; Prepare for Session 4 | [Exercise](../exercises/session-3.md) §§1–4: tests and PR (20), red → green (10), build/tag/push (20), peer test (10). §4 may finish at home; §5 is at home. |
+| 110–170 | Hands-on | Hands-On; Prepare for Session 4 | [Exercise](../exercises/session-3.md) §§1–4: tests locally (15), CI with the PR and red → green (15), build/tag/push (20), peer test (10). §4 may finish at home; §5 is at home. |
 
 ## Cues and expected observations
 
-- Switching on `test-pytest` in a repo where `hello_world` was replaced: `ImportError: cannot import name 'hello_world'` in both template tests. Students who kept `hello_world` see green; they still replace the tests.
+- Running `make test-pytest` locally in a repo where `hello_world` was replaced: `ImportError: cannot import name 'hello_world'` in both template tests. Students who kept `hello_world` see green; they still replace the tests.
 - After the exercise the Reference repo gives `3 passed` (two unit, one integration). The controlled failure shows `assert '176.00' in 'DEV-A  175.00\nDEV-B  210.00\n'` (the exact text depends on how the command prints).
 - `docker run --rm <user>/device_analysis:0.1.0 --help` prints the click help: the `ENTRYPOINT` is the command, so arguments after the image name go to it.
 - On Apple Silicon, `--platform linux/amd64` builds under emulation: slower, but it works. Without the flag, a Windows partner gets `no matching manifest for linux/amd64`.
@@ -96,7 +95,7 @@ Notes for helping students:
 
 ## Rehearsal checklist
 
-- [ ] Switching on `test-pytest` on the Reference repo shows the `ImportError`; after the new tests, `make test-all` passes and both checks are green.
+- [ ] `make test-pytest` on the Reference repo shows the `ImportError`; after the new tests, `make test-all` passes locally, and after switching on `test-pytest` both checks are green.
 - [ ] The controlled failure produces red, then green on the same PR.
 - [ ] `v0.1.0` is tagged, and `<you>/device_analysis:0.1.0` is on Docker Hub, built for `linux/amd64`.
 - [ ] A second machine pulls and runs the image with `-v` and prints the three means.
