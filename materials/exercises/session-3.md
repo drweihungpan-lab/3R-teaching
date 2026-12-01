@@ -1,8 +1,8 @@
 # Session 3 guided practice: tests, CI, and a Docker Hub Release
 
-Start in class (60 minutes) and finish at home (about 2 hours). Everything happens in **your own Backend repo**, on the package you extended in Session 2. You will write one unit test and one integration test and run them locally, then switch on CI and watch it turn red and green, push your first Release to Docker Hub, and test a partner's image on your machine.
+Start in class (60 minutes) and finish at home (about 2 hours). Everything happens in **your own Backend repo**, on the package you extended in Session 2. You will write unit tests and an integration test, reach at least 60% test coverage, and run them locally, then switch on CI and watch it turn red and green, build your image locally and push your first Release to Docker Hub, and test a partner's image on your machine. A bonus step automates the push with continuous delivery (CD).
 
-**Deadline:** the CI push job green on `v0.1.1`, and your partner's re-test posted, **before Session 4 starts**.
+**Deadline:** your tests PR merged with both checks green on `main`, your coverage line and your partner test posted, **before Session 4 starts**.
 
 The [Reference Backend repo](https://github.com/drweihungpan-lab/device_analysis_demo) shows each step first. Replace `device_analysis` with your own `package_name`, `mean_daily_count` with your own function, and `<user>` with your Docker Hub username.
 
@@ -25,11 +25,11 @@ git switch -c feature/tests
 
 | When | Activity | Checkpoint |
 | --- | --- | --- |
-| In class, 15 min | 1. Tests: unit tests with parametrize, one TDD cycle, an integration test, locally | `make test-all` passes on your laptop |
+| In class, 15 min | 1. Tests: unit tests with parametrize, one TDD cycle, an integration test, coverage, locally | `make test-all` passes on your laptop; coverage at least 60% |
 | In class, 15 min | 2. CI: switch on the test job, PR, a controlled red, then green | Two green checks on the latest commit |
 | In class, 20 min | 3. Build, tag, and push `0.1.0` | Your image is on Docker Hub |
 | In class or at home, 10 min | 4. Test your partner's image | Command, output and match posted |
-| At home | 5. Write the CI push job; release `v0.1.1` | Green job; `0.1.1` on Docker Hub; partner re-tests |
+| Bonus, at home | 5. CD: push `:latest` on every merge to `main` | Green run on `main`; `:latest` on Docker Hub |
 
 ## 1. Tests: write and run them locally — 15 minutes
 
@@ -187,6 +187,18 @@ make test-all
 
 `make test-all` runs the linters as well as pytest, so run `make format` first. All tests must pass on your laptop before you go on.
 
+### Coverage: at least 60%
+
+**Coverage** is the share of your package's lines that the tests run. `make test-pytest` prints a coverage table before its full test run. Find its last line; yours has different numbers:
+
+```text
+TOTAL                                    71     21    70%
+```
+
+Your **TOTAL must be at least 60%**. The table counts the **unit tests only** (`pytest --cov=... tests/unit`), so the integration test does not raise it, and the command-line script shows `0%`. That is expected. If you are below 60%, read which file has the most missed lines and add a unit test for it.
+
+Coverage tells you which lines ran, not that they are right: a test with no `assert` still raises it. In the **Session 3 check-in** issue, post your TOTAL line.
+
 Why is the mean compared with `pytest.approx` while the device names are compared exactly? Explain it to your neighbour.
 
 ## 2. CI: switch on the test job, then red and green — 15 minutes
@@ -204,6 +216,8 @@ git push -u origin feature/tests
 ```
 
 Open a PR. It shows two checks, **test-formatting-linting** and **test-pytest**; wait until both are green. If a test that passed locally is red in CI, read the log: a file not committed, or a path outside the repo?
+
+Open the **test-pytest** log and find the same coverage table: CI runs `make test-pytest` too, so its TOTAL matches your laptop's.
 
 ### A controlled red, then green
 
@@ -291,23 +305,26 @@ Compare the output with your partner's README. In the Sandbox's **Session 3 chec
 
 This is replicability: the same Release, on a different machine, gives the same result. If time runs out in class, finish this step at home.
 
-## 5. Write the CI push job — at home
+## 5. Bonus: continuous delivery (CD) — at home
 
-So far you pushed the image by hand. Now write a CI job that builds and pushes it **whenever you push a `v*` tag**. The template does not ship this job; you write it yourself from the documentation.
+So far you pushed the image by hand. **Continuous delivery** pushes it for you: every time a PR is merged to `main` and the tests pass, CI builds the image and pushes it as `<user>/<package>:latest`. You write the job yourself from the documentation; the template does not ship it.
+
+`:latest` is **not a Release**. It has no version number and changes with every merge. Your Release stays `0.1.0`, so do not change `__version__` or push new git tags in this step.
 
 1. On Docker Hub, open **Account settings → Personal access tokens** and create a **second** token with **Read & Write** access, named for example `github-actions`. Keep it separate from your laptop token, so you can delete one without breaking the other.
 2. In your GitHub repo, open **Settings → Secrets and variables → Actions** and add two repository secrets: `DOCKERHUB_USERNAME` (your username) and `DOCKERHUB_TOKEN` (the token). Never put the token in a file.
-3. Create a new workflow file, for example `.github/workflows/release.yml`. Hints:
-   - Trigger: `on: push: tags: ['v*']`.
+3. On a new branch, add a third job, for example `push-latest`, to `.github/workflows/github_actions.yml`. Hints:
+   - It must run **only after both test jobs pass**: look up `needs:` in the GitHub Actions documentation.
+   - It must run **only on `main`**, not on your feature branches: an `if:` on `github.ref` does it. The workflow already starts on every push, and merging a PR pushes to `main`.
    - Log in with [`docker/login-action`](https://github.com/docker/login-action), reading the two secrets as `${{ secrets.DOCKERHUB_USERNAME }}` and `${{ secrets.DOCKERHUB_TOKEN }}`.
-   - Build and push with [`docker/build-push-action`](https://github.com/docker/build-push-action): `push: true`, `platforms: linux/amd64`, and a tag such as `<user>/device_analysis:0.1.1`.
-   - The tag name without the `v` is available from `github.ref_name`; image names must be lowercase.
-4. Release `0.1.1` through CI: bump `__version__` to `0.1.1` in a PR, merge it, then `git tag v0.1.1` and `git push origin v0.1.1`. Open the **Actions** tab and read the run. If it is red, read the log, fix the workflow in a new PR, and push a new tag (`v0.1.2`).
-5. When `0.1.1` is on Docker Hub, ask your partner to re-run §4 with the new tag and post the result in the check-in issue.
+   - Build and push with [`docker/build-push-action`](https://github.com/docker/build-push-action): `push: true`, `platforms: linux/amd64`, and the tag `<user>/device_analysis:latest`. Image names must be lowercase.
+4. Open a PR. On the PR, the new job should show as **skipped**: it is not `main`. After approval, merge it, open the **Actions** tab and read the run on `main`: the two test jobs first, then `push-latest`. If it is red, read the log and fix the workflow in a new PR; the next merge runs it again.
+5. Check that `:latest` is on Docker Hub, and in the **Session 3 check-in** issue post a link to the green run on `main` and to your Docker Hub tags page.
 
 | Symptom | Fix |
 | --- | --- |
-| The workflow does not start | You pushed a branch, not a tag; or the trigger is not `tags: ['v*']`. |
+| `push-latest` runs on your feature branch | The `if:` is missing or compares the wrong ref; on `main` it is `refs/heads/main`. |
+| `push-latest` starts before the tests finish | `needs:` is missing or names a job that does not exist. |
 | `Username and password required` | A secret name in the workflow does not match the one in Settings. |
 | `unauthorized: incorrect username or password` | The token was copied wrongly or has only Read access; create a new one. |
 | `repository name must be lowercase` | Lowercase the tag in the workflow. |
@@ -317,6 +334,7 @@ So far you pushed the image by hand. Now write a CI job that builds and pushes i
 Before Session 4 starts:
 
 - Your PR with the unit and integration tests is approved and merged, and both checks are green on `main`.
+- Your coverage TOTAL is at least 60%, and you posted the line in the Session 3 check-in issue.
 - `<user>/<package>:0.1.0` is on Docker Hub, and your README says how to run it and what it prints.
 - You posted your partner's command, output and match in the Session 3 check-in issue, and they posted yours.
-- Your CI push job is green on `v0.1.1`, and your partner re-tested `0.1.1`.
+- Bonus: your `push-latest` job is green on `main`, and `:latest` is on Docker Hub.

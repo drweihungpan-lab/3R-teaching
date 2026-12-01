@@ -45,7 +45,7 @@ The one instructor-owned repository holding the CSV upload page. Groups run it f
 _Avoid_: UI repo
 
 **Release**:
-A version fixed by a git tag and a Docker Hub image tag that share one number, such as `v0.1.0` and `<user>/<package>:0.1.0`. Anyone who runs that image gets identical code and dependencies. The package itself is not uploaded to PyPI ([decision record](docs/adr/0003-release-a-docker-image-on-docker-hub.md)).
+A version fixed by a git tag and a Docker Hub image tag that share one number, such as `v0.1.0` and `<user>/<package>:0.1.0`. Anyone who runs that image gets identical code and dependencies. The package itself is not uploaded to PyPI ([decision record](docs/adr/0003-release-a-docker-image-on-docker-hub.md)). An image tagged `:latest`, such as the one the Session 3 CD bonus pushes on every merge to `main`, has no version and is not a Release.
 _Avoid_: Deploy, publish
 
 ## Class activities
