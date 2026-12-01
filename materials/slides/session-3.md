@@ -308,7 +308,8 @@ $ pytest -k same_date    green   1 passed
 ```
 
 ```notes
-Live on the Reference repo, locally. The rule we declare: two rows with the
+Live on the Reference repo, locally. Neither the test nor the fix is in the
+repo before class: type both in front of the room. The rule we declare: two rows with the
 same device and date are two partial records of ONE day, so they are added
 up. Day 1 is 4 + 6 = 10, day 2 is 10: the mean is 10. Today the function
 takes the mean over rows, so it counts three days: (4 + 6 + 10) / 3 = 6.67.
