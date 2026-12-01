@@ -330,6 +330,34 @@ decided. Students do exactly this cycle in exercise section 1.
 
 ---
 
+### TOOLS · COVERAGE
+## Coverage: Which Lines Ran?
+
+```text
+TOTAL      71     21    70%
+```
+
+`make test-pytest` prints it. Your target: **at least 60%**.
+
+Coverage shows what ran, **not** what is right.
+
+```notes
+Coverage is the share of the package's lines that the tests executed. The
+template's make test-pytest runs pytest --cov on tests/unit only, so the
+integration test does not count and the CLI script shows 0%. That is
+expected. The Reference repo reaches 70% with the exercise's unit tests.
+
+Nothing fails below 60%: the target is in the exercise, and students post
+their TOTAL line in the check-in issue. Below 60%, read the Miss column and
+add a unit test for the file with the most missed lines.
+
+A test with no assert still raises coverage. High coverage with weak
+asserts is a false comfort; the number finds untested code, it does not
+grade the tests.
+```
+
+---
+
 ### FAILURE MODES · STAGE 5
 ## Stage 5: CI Catches the Cleanup
 
@@ -433,7 +461,7 @@ This is replicability again: CI is the first "slightly different machine".
 CI reads secrets from **repository settings**, not from files.
 
 ```notes
-Today you log in to Docker Hub by hand. At home you will write a CI job
+Today you log in to Docker Hub by hand. In the CD bonus you write a CI job
 that logs in for you; it reads DOCKERHUB_USERNAME and DOCKERHUB_TOKEN from
 Settings → Secrets and variables → Actions. A token committed to a public
 repo is found by bots within minutes: revoke it immediately if it happens.
@@ -626,7 +654,7 @@ means Docker Desktop has stored it, so you log in once per machine.
 
 A token is a password with a narrower scope: keep it out of files, commits
 and chat. If one leaks, delete it on the same page and make a new one. In
-the CI job at home you make a second token for GitHub Actions.
+the CD bonus you make a second token for GitHub Actions.
 ```
 
 ---
@@ -724,7 +752,7 @@ Not done in this course; know they exist.
 ### HANDS-ON
 ## Hands-On
 
-1. **Tests:** parametrize, TDD, integration, locally.
+1. **Tests:** TDD, integration, 60% coverage.
 2. **CI:** switch on `test-pytest`, PR, red, then green.
 3. **Release:** build locally, log in, build and push `0.1.0`.
 4. **Peer test:** your partner's image.
@@ -751,18 +779,21 @@ COMMON PROBLEMS:
 ### NEXT SESSION
 ## Prepare for Session 4
 
-**At home:** write the CI job that pushes your image on a `v*` tag. Release `v0.1.1`.
+**At home:** finish the exercise. **Bonus:** CD pushes `:latest` on every merge to `main`.
 
 **Next:** the same image runs an API.
 
 ```notes
-The exercise is finished at home (about 2 hours), before Session 4. Section
-5: create a Docker Hub token, add DOCKERHUB_USERNAME and DOCKERHUB_TOKEN as
-repository secrets, and write the workflow yourself from the docker/login-
-action and docker/build-push-action documentation. Release v0.1.1 through
-it, and ask your partner to re-test.
+The exercise is finished at home (about 2 hours), before Session 4: tests
+merged with both checks green, the coverage TOTAL and the peer test posted.
+
+Bonus, section 5: continuous delivery. Create a second Docker Hub token,
+add DOCKERHUB_USERNAME and DOCKERHUB_TOKEN as repository secrets, and add a
+job to github_actions.yml that runs only on main, only after both test jobs
+pass (needs, if), and pushes <user>/<package>:latest. Write it yourself
+from the docker/login-action and docker/build-push-action documentation.
+latest is not a Release: no version bump, no new tag.
 
 Session 4: one image, two commands. Compose runs the same image as a
-FastAPI service next to the Frontend repo's page, and v0.2.0 goes out
-through your own CI job.
+FastAPI service next to the Frontend repo's page.
 ```
