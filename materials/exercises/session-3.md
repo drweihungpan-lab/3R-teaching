@@ -91,32 +91,58 @@ def test_mean_of_one_device(tmp_path, counts, expected):
 
 Run them: `pytest tests/unit -v`.
 
-### Test first: invalid input (TDD)
+### Invalid input must fail clearly
 
-Now add a behavior **test-first**: red, green, refactor.
+A CSV without a `daily_count` column should stop with a clear message, not a pandas `KeyError` from deep inside. Add the test:
+
+```python
+def test_missing_daily_count_column_is_rejected(tmp_path):
+    bad = tmp_path / "bad.csv"
+    bad.write_text("device_id,date\nA,2025-01-01\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="daily_count"):
+        mean_daily_count(bad)
+```
+
+and the check, right after reading the CSV in your function:
+
+```python
+    if "daily_count" not in counts.columns:
+        raise ValueError("no daily_count column in the CSV")
+```
+
+Run `pytest -k missing`: `1 passed`.
+
+### Test first: one day, two rows (TDD)
+
+Now add a behavior **test-first**: red, green, refactor. The rule: two rows with the same device and the same date are two partial records of **one** day, so their counts are added up.
 
 1. **Red.** Add this test to the same file **before** changing your function:
 
    ```python
-   def test_missing_daily_count_column_is_rejected(tmp_path):
-       bad = tmp_path / "bad.csv"
-       bad.write_text("device_id,date\nA,2025-01-01\n", encoding="utf-8")
-       with pytest.raises(ValueError, match="daily_count"):
-           mean_daily_count(bad)
+   def test_same_date_counts_as_one_day(tmp_path):
+       path = tmp_path / "counts.csv"
+       path.write_text(
+           "device_id,date,daily_count\n"
+           "A,2025-01-01,4\n"
+           "A,2025-01-01,6\n"
+           "A,2025-01-02,10\n",
+           encoding="utf-8",
+       )
+       assert mean_daily_count(path) == {"A": pytest.approx(10)}
    ```
 
-   Run `pytest -k missing`. It fails: pandas raises a `KeyError`, not the clear `ValueError` you want. A test you have seen fail is a test that can catch a bug.
+   Day 1 is 4 + 6 = 10 and day 2 is 10, so the mean is 10. Run `pytest -k same_date`. It fails with `assert {'A': 6.666666666666667} == {'A': 10 ± 1.0e-05}`: your function takes the mean over rows, so it counts three days. A test you have seen fail is a test that can catch a bug.
 
-2. **Green.** Add the least code that passes, right after reading the CSV in your function:
+2. **Green.** Add the least code that passes: replace the last line of your function with
 
    ```python
-       if "daily_count" not in counts.columns:
-           raise ValueError("no daily_count column in the CSV")
+       per_day = counts.groupby(["device_id", "date"])["daily_count"].sum()
+       return per_day.groupby("device_id").mean().to_dict()
    ```
 
-   Run `pytest -k missing` again: `1 passed`.
+   Run `pytest -k same_date` again: `1 passed`.
 
-3. **Refactor.** Tidy the names or the message if you like, and run `pytest` to check that every test is still green.
+3. **Refactor.** Tidy the names if you like, and run `pytest` to check that every test is still green. The shared data has no repeated dates, so `device_analysis --input` still prints the same means.
 
 ### An integration test: the whole command, on a committed file
 
@@ -197,14 +223,21 @@ A **Release** is one version number shared by a git tag and a Docker Hub image t
    git push origin v0.1.0
    ```
 
-3. Read the template's `Dockerfile` before you build: it installs `requirements.txt`, then the package, and its `ENTRYPOINT` is your command. Then build and run it from your repo's root:
+3. Read the template's `Dockerfile` before you build: it installs `requirements.txt`, then the package, and its `ENTRYPOINT` is your command. First build and run it **locally**, from your repo's root. This image stays on your laptop, so a short name is enough and you do not need a Docker Hub account yet:
 
    ```bash
-   docker build -t <user>/device_analysis:0.1.0 .
-   docker run --rm <user>/device_analysis:0.1.0 --help
+   docker build -t device_analysis .
+   docker run --rm device_analysis --help
    ```
 
-   Docker image names must be **lowercase**.
+   Then run it on the shared data. From the folder that contains `3R-device-example`:
+
+   ```bash
+   cd 3R-device-example
+   docker run --rm -v "$PWD/data:/data" device_analysis --input /data/device_counts.csv
+   ```
+
+   `-v` mounts your `data` folder into the container as `/data`; the container cannot see your files otherwise. Docker image names must be **lowercase**.
 
 4. Log in to Docker Hub with a **personal access token (PAT)**, not your account password:
 
@@ -219,22 +252,16 @@ A **Release** is one version number shared by a git tag and a Docker Hub image t
 
    Keep the token out of files, commits and chat messages. If it leaks, delete it on the same Docker Hub page and create a new one.
 
-5. Push the image:
+5. Back in your repo's root, build again with the **Docker Hub name**, `<user>/<package>:<version>`, and push it:
 
    ```bash
+   docker build -t <user>/device_analysis:0.1.0 .
    docker push <user>/device_analysis:0.1.0
    ```
 
-6. Run your own image on the shared data. From the folder that contains `3R-device-example`:
+   The rebuild is fast because Docker reuses the cached layers from step 3. Docker Hub accepts the push only when the name starts with **your** username.
 
-   ```bash
-   cd 3R-device-example
-   docker run --rm -v "$PWD/data:/data" <user>/device_analysis:0.1.0 --input /data/device_counts.csv
-   ```
-
-   `-v` mounts your `data` folder into the container as `/data`; the container cannot see your files otherwise.
-
-7. Add a **Release** section to your repo's README: the `docker run` command above and the output you expect. Open `https://hub.docker.com/r/<user>/device_analysis` and check the tag `0.1.0` is there.
+6. Add a **Release** section to your repo's README: the `docker run` command from step 3, with the image name `<user>/device_analysis:0.1.0`, and the output you expect. Open `https://hub.docker.com/r/<user>/device_analysis` and check the tag `0.1.0` is there.
 
 | Symptom | Fix |
 | --- | --- |
