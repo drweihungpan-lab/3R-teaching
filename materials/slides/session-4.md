@@ -8,8 +8,11 @@ Docker basics were Session 3: you already built, pushed and pulled an image.
 Today that same image gets a second job. Before the break: an API in front
 of the function you wrote in Session 2. After the break: Compose runs your
 image as the API next to the supplied page, and we spend the time on how
-the two services find each other. The hands-on ends with v0.2.0, released
-by the CI job you wrote at home.
+the two services find each other.
+
+There is no hands-on block today: Session 4 is lecture and live demo only,
+on the Reference repo. Your group adds the API and Compose to its own
+Backend repo for the final project.
 ```
 
 ---
@@ -18,14 +21,16 @@ by the CI job you wrote at home.
 ## Today's Plan
 
 1. **One function, two interfaces**
-2. **The API**, run locally
+2. **The API**, tried in `/docs`
 3. **One image, two commands**
 4. **Networking** and readiness
-5. **Hands-on** and `v0.2.0`
+5. **Release** `v0.2.0`, demonstrated
 
 ```notes
-No timings on purpose. Everything happens in your own Backend repo. The
-Frontend page is supplied: you configure it, you never edit it.
+No timings on purpose. Everything today is demonstrated live on the
+Reference repo; there is no exercise. Your group does the same in its own
+Backend repo for the final project. The Frontend page is supplied: you
+configure it, you never edit it.
 ```
 
 ---
@@ -84,7 +89,8 @@ MATCH: limit dates are identical
 Stage 7 (stage-7-docker): docker compose up starts both services. Comparing
 the limit dates from a local run and a Docker run, exactly, is
 replicability. Session 5 recaps all seven stages; tell this story in your
-final presentation. Today you do Stage 6 and 7 for your own package.
+final presentation. Today you watch Stage 6 and 7 on the Reference repo;
+your group does them for its own package in the final project.
 ```
 
 ---
@@ -136,7 +142,7 @@ is the page's, even when your function computes a mean.
 ## The API in Twelve Lines
 
 ```python
-app = FastAPI()
+app = FastAPI(title="device_analysis API")
 
 @app.post("/predict")
 def predict(file: UploadFile = File(...)):
@@ -150,8 +156,9 @@ def predict(file: UploadFile = File(...)):
 **Your function**, called with the uploaded file.
 
 ```notes
-The full file, with /health and the list of records, is in the exercise,
-section 1: src/device_analysis/api.py. file.file is the uploaded file as a
+The full file, with /health and the list of records, is
+src/device_analysis/api.py in the Reference repo (device_analysis_demo,
+session-4 branch). file.file is the uploaded file as a
 file object; pandas.read_csv accepts it like a path. If your function only
 accepts a path, accept a file object too.
 
@@ -192,19 +199,99 @@ fails with "No module named 'fastapi'": works on my machine, again.
 
 ```bash
 uvicorn device_analysis.api:app --port 8000
-curl http://127.0.0.1:8000/health
-curl -F file=@3R-device-example/data/device_counts.csv \
-  http://127.0.0.1:8000/predict
 ```
+
+```text
+Uvicorn running on http://127.0.0.1:8000
+```
+
+Add `/docs`: the `/docs` page (Swagger UI) opens in your browser.
 
 > [!TIP] **If it fails locally, it fails in Docker.**
 
 ```notes
-Live on the Reference repo. Run curl from the folder that holds both your
-repo and 3R-device-example. Expected: three devices, DEV-A about 174.00,
-DEV-B 209.94, DEV-C 254.77. Show http://127.0.0.1:8000/docs, the page
-FastAPI generates from the code. Stop uvicorn with Ctrl+C before Compose:
-both want port 8000.
+Live on the Reference repo. Read the command piece by piece:
+  - device_analysis.api is the module src/device_analysis/api.py
+  - :app is the variable in it, app = FastAPI(...)
+  - --port 8000 is the port it listens on
+No --reload: this is the same command as the compose.yaml entrypoint, minus
+--host 0.0.0.0, which comes after the break.
+
+Read the startup line "Uvicorn running on http://127.0.0.1:8000" and add
+/docs: http://127.0.0.1:8000/docs. The server keeps this terminal busy;
+Ctrl+C stops it. Stop it before Compose: both want port 8000.
+```
+
+---
+
+### API · DOCS
+## From `api.py` to `/docs`
+
+```text
+FastAPI(title=...)          → the page title
+@app.get("/health")         → an endpoint row
+@app.post("/predict")       → an endpoint row
+def health()                → the row label "Health"
+"""docstring"""             → text in the open row
+file: UploadFile = File()   → the file picker
+HTTPException(422, ...)     → the 422 response
+```
+
+> [!TIP] **FastAPI writes** `/docs` **from your code.**
+
+```notes
+Point at the page and the code side by side. Nothing on /docs is written
+by hand: the title comes from FastAPI(title=...), each decorator gives one
+endpoint row, the function name gives the row's label (def health() shows
+as "Health", def predict() as "Predict"), the docstring appears when you
+expand a row, the parameter file: UploadFile = File(...) becomes the file
+picker, and the HTTPException(422, ...) is the 422 you will see in a minute.
+```
+
+---
+
+### API · TRY IT OUT
+## Try It Out in `/docs`
+
+![POST /predict in /docs after Execute with device_counts.csv: 200 and three device means](images/session-4-swagger-predict.png)
+
+```notes
+Three checks in /docs, in this order:
+  1. GET /health: Try it out, Execute. 200, {"status": "ok"}.
+  2. POST /predict: Try it out, choose
+     3R-device-example/data/device_counts.csv, Execute. 200 with three
+     devices: DEV-A 174.00, DEV-B 209.94, DEV-C 254.77 (to two decimals).
+  3. POST /predict with 3R-device-example/data/device_counts_bad.csv:
+     422 (next slide but one).
+
+The screenshot is check 2 on the Reference repo: the docstring, the file
+picker, the request URL, the 200 and the JSON.
+```
+
+---
+
+### WSL · FILE DIALOG
+## WSL: Find the CSV From Windows
+
+The browser runs on **Windows**. In its file dialog, open:
+
+```text
+Linux → Ubuntu-24.04 → home → your-name → …
+  → 3R-device-example → data
+```
+
+Or open the folder first, from Ubuntu:
+
+```bash
+explorer.exe 3R-device-example/data
+```
+
+```notes
+Your repos live inside Ubuntu, but the browser is a Windows program, so its
+file dialog starts in Windows folders. The Linux entry in the dialog's left
+panel reaches the Ubuntu files. explorer.exe, run in the Ubuntu terminal
+from the folder that holds 3R-device-example, opens that folder in Windows
+Explorer. Mac users choose the folder as usual.
 ```
 
 ---
@@ -213,16 +300,19 @@ both want port 8000.
 ## Bad Input Is a 422
 
 ```text
-HTTP 422
-{"detail": "bad.csv: no daily_count column in the CSV"}
+POST /predict  device_counts_bad.csv
+422
+{"detail": "device_counts_bad.csv: no daily_count column in the CSV"}
 ```
 
 The Session 3 validation, now **over HTTP.**
 
 ```notes
-Send a CSV with the daily_count column removed. 422 means "I understood the
-request but the content is wrong". The page shows the status and the
-detail. The test you wrote in Session 3 is what guarantees this message.
+Check 3: in /docs, POST /predict with
+3R-device-example/data/device_counts_bad.csv. Its column is called count
+instead of daily_count. 422 means "I understood the request but the content
+is wrong". The page shows the status and the detail. The test you wrote in
+Session 3 is what guarantees this message.
 ```
 
 ---
@@ -266,7 +356,7 @@ only accept calls from inside the backend container itself.
 While you change code, Compose builds the backend from your folder. To run
 the Release, replace build: . with image: <user>/device_analysis:0.2.0 and
 run docker compose up without --build: exactly what a classmate would run.
-The exercise does this at home (section 5).
+Shown here on the Reference repo; your group does it for the final project.
 ```
 
 ---
@@ -297,7 +387,7 @@ without knowing any IP address.
 
 ```text
 your browser → page   127.0.0.1:8501
-your curl    → API    127.0.0.1:8000
+your browser → /docs  127.0.0.1:8000
 page         → API    backend:8000
 API probe    → itself 127.0.0.1:8000
 ```
@@ -306,7 +396,7 @@ API probe    → itself 127.0.0.1:8000
 
 ```notes
 ports: "127.0.0.1:8000:8000" publishes the container's port 8000 on your
-laptop's 127.0.0.1:8000, so your browser and curl can reach it. Container
+laptop's 127.0.0.1:8000, so your browser can reach /docs. Container
 to container needs no published port at all: they talk on the Compose
 network by service name. Your browser cannot resolve "backend": that name
 exists only inside the Compose network.
@@ -393,7 +483,7 @@ Open **localhost:8501**, upload the CSV, **Send to backend.**
 Live on the Reference repo. The first build downloads the Frontend repo and
 takes a few minutes; pre-build it before class. docker compose ps in a
 second terminal: backend healthy. The table shows the same three means as
-curl. Stop with Ctrl+C, then docker compose down.
+/docs. Stop with Ctrl+C, then docker compose down.
 ```
 
 ---
@@ -419,48 +509,26 @@ the request never reached it. Fix the port, restart, upload again.
 ---
 
 ### RELEASE · V0.2.0
-## Release `v0.2.0` Through Your CI Job
+## Demo: Release `v0.2.0` Through CI
 
 ```bash
 git tag v0.2.0
 git push origin v0.2.0
 ```
 
-Your job **builds and pushes** `<user>/…:0.2.0`.
+The CI job **builds and pushes** `<user>/…:0.2.0`.
 
 > [!TIP] **One Release, now with the API inside.**
 
 ```notes
-After the API PR is merged: bump __version__ to 0.2.0 in a PR, merge, tag,
-push the tag. Open the Actions tab: the push job you wrote at home builds
-and pushes the image. Show the new tag on Docker Hub. Anyone can now run
-your command or your API from the same image.
-```
+Live on the Reference repo. After the API PR is merged: bump __version__ to
+0.2.0 in a PR, merge, tag, push the tag. Open the Actions tab: the push job
+builds and pushes the image. Show the new tag on Docker Hub. Anyone can now
+run the command or the API from the same image.
 
----
-
-### HANDS-ON
-## Hands-On
-
-1. **API:** dependencies, `api.py`, `curl`.
-2. **Compose:** both services, upload.
-3. **Fault:** wrong port, find it, fix it.
-4. **PR,** then release `v0.2.0`.
-
-[Exercise](../exercises/session-4.md) steps.
-
-```notes
-60 minutes: API (15), Compose (15), fault (15), PR and v0.2.0 (15).
-Students whose CI push job is still red release v0.2.0 by hand and fix the
-job at home.
-
-COMMON PROBLEMS:
-  - FastAPI in an extra: "No module named 'fastapi'" in the container
-  - Port 8000 still held by a local uvicorn
-  - Backend never healthy: docker compose logs backend, usually an import
-    error in api.py
-  - 404 on the page: path not /predict or field not "file"
-  - The function only accepts a path, not the uploaded file object
+Then the comparison: the local command, docker run of 0.2.0, and the API
+agree, names exactly and means to two decimals. Your group releases its own
+version with the API, and writes the same comparison, for the final project.
 ```
 
 ---
@@ -468,15 +536,13 @@ COMMON PROBLEMS:
 ### NEXT SESSION
 ## Prepare for Session 5
 
-**At home:** run your Release with Compose. Compare local and Docker.
+**Before Session 5:** follow the final-project guide.
 
 **Next:** the final showcase in your Backend repo.
 
 ```notes
-Exercise section 5, about 2 hours, before Session 5. Replace build: . with
-image: <user>/device_analysis:0.2.0 and check the table. Then compare the
-local command, docker run of 0.2.0, and the API: names exact, means to two
-decimals. Write the comparison in the README.
+Placeholder: the final-project guide is written separately; link it here
+when it exists.
 
 Session 5: each group demonstrates startup, an upload, tests and CI,
 Releases on Docker Hub, and the comparisons. Keep links to PRs, reviews and

@@ -16,6 +16,7 @@ from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
+from pptx.parts.image import Image
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Inches, Pt
 
@@ -71,6 +72,9 @@ CODE_PAD, CODE_INSET = 0.22, 0.28
 CARD_PAD, CARD_TAG = 0.2, 0.3
 STEP_GAP, STEP_ROW_GAP = 0.25, 0.25
 
+IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
+IMAGE_DIR, IMAGE_TYPES = "images", (".png", ".jpg", ".jpeg")
+IMAGE_MIN_HEIGHT = 1.5  # inches; less than this is unreadable
 INLINE = re.compile(r"`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*")
 SHELL = {"bash", "sh", "shell", "console", "zsh"}
 
@@ -89,8 +93,9 @@ class Span:
 class Element:
     key: str
     spans: list[Span]
-    kind: str = "para"          # para | bullet | code | callout | step
+    kind: str = "para"          # para | bullet | code | callout | step | image
     lang: str = ""              # code fences
+    path: Path | None = None    # images: the file under images/
     tone: str = ""              # callouts
     number: str = ""            # steps
 
@@ -134,7 +139,7 @@ class Section:
     def prose_words(self):
         """Words on the slide face. Eyebrow, title, code and notes are exempt."""
         return sum(len(element.text.split()) for element in self.elements
-                   if not element.code)
+                   if element.kind not in ("code", "image"))
 
 
 def inline(text):
@@ -238,6 +243,17 @@ def parse_source(source):
             continue
         if re.fullmatch(r"#{1,3} .+", line):
             raise ValueError(f"Line {number}: add --- before the next slide title")
+        image = IMAGE.fullmatch(line.strip())
+        if image:
+            if not image[1].strip():
+                raise ValueError(f"Line {number}: an image needs alt text: ![what it shows](...)")
+            if any(element.kind == "image" for element in current.elements):
+                raise ValueError(f"Line {number}: at most one image per slide")
+            current.elements.append(Element(key, [Span(image[1].strip())], kind="image",
+                                            path=image_path(image[2], source)))
+            continue
+        if "![" in line:
+            raise ValueError(f"Line {number}: an image must be alone on its line")
         callout = re.fullmatch(r"> \[!(\w+)\] (.+)", line)
         if callout:
             if callout[1] not in CALLOUTS:
@@ -286,6 +302,18 @@ def link_address(target, source, output):
         raise ValueError(f"Missing source link: {target}")
     relative = Path(os.path.relpath(local.resolve(), output.parent.resolve())).as_posix()
     return relative + (f"#{parts.fragment}" if parts.fragment else "")
+
+
+def image_path(target, source):
+    """Images are real screenshots kept next to the decks, in images/."""
+    parts = Path(unquote(target)).parts
+    if len(parts) != 2 or parts[0] != IMAGE_DIR or not target.lower().endswith(IMAGE_TYPES):
+        raise ValueError(f"Image {target!r}: use images/<file>.png (or .jpg) "
+                         "next to the slide source")
+    path = source.parent / IMAGE_DIR / parts[1]
+    if not path.is_file():
+        raise ValueError(f"Missing image: {target}")
+    return path
 
 
 def character_width(char, size, code=False):
@@ -545,6 +573,8 @@ def column_height(column):
 def try_split(blocks, top):
     """Code on the left, its explanation on the right, when the code fits unwrapped."""
     codes = [i for i, (kind, _) in enumerate(blocks) if kind == "code"]
+    if any(kind == "image" for kind, _ in blocks):
+        return None  # A slide with an image is always stacked.
     if len(codes) != 1 or codes[0] == len(blocks) - 1:
         return None
     width = (BODY_WIDTH - SPLIT_GAP) / 2
@@ -571,6 +601,8 @@ def paginate(section):
     split = try_split(blocks, top)
     if split:
         return top, [split]
+    if any(kind == "image" for kind, _ in blocks):
+        return top, [[image_page(section, blocks, top)]]
     pages, page, y = [], [], top
 
     def room():
@@ -610,6 +642,30 @@ def paginate(section):
     return top, [[page] for page in pages]
 
 
+def image_page(section, blocks, top):
+    """One page: the image takes the body height the other blocks leave free."""
+    page, used = [], 0.0
+    for kind, items in blocks:
+        if kind != "image":
+            height, payload = measure(kind, items, BODY_WIDTH)
+            page.append((kind, items, payload, height))
+            used += height
+    free = BODY_BOTTOM - top - used - BLOCK_GAP * (len(blocks) - 1)
+    if free < IMAGE_MIN_HEIGHT:
+        raise ValueError(f"No room for the image under {section.title.text!r}; "
+                         "move text into the notes")
+    result = []
+    for kind, items in blocks:
+        if kind == "image":
+            width_px, height_px = Image.from_file(str(items[0].path)).size
+            height = min(free, BODY_WIDTH * height_px / width_px)
+            width = height * width_px / height_px
+            result.append((kind, items, (width, height), height))
+        else:
+            result.append(page.pop(0))
+    return result
+
+
 def body_text(slide, element, rows, x, y, width, source, output, inset=0):
     height = (len(rows) * element.leading + element.pad) / 72
     _, paragraph = textbox(slide, f"content:{element.key}:{rows[0][0]}", x, y, width,
@@ -638,7 +694,14 @@ def card(slide, name, x, y, width, height):
 
 
 def draw(slide, kind, items, payload, x, y, width, height, source, output):
-    if kind == "code":
+    if kind == "image":
+        element, (image_width, image_height) = items[0], payload
+        picture = slide.shapes.add_picture(
+            str(element.path), Inches(x + (width - image_width) / 2), Inches(y),
+            Inches(image_width), Inches(image_height))
+        picture.name = f"image:{element.key}"
+        picture._element.nvPicPr.cNvPr.set("descr", element.text)
+    elif kind == "code":
         block(slide, f"terminal:{items[0].key}", x, y, width, height, TERMINAL,
               MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.04)
         line_y = y + CODE_PAD
@@ -713,13 +776,22 @@ def build(sections, source, output):
     prs.save(output)
 
 
+def overlap(box, other):
+    return (box[0] < other[2] - 2 and other[0] < box[2] - 2
+            and box[1] < other[3] - 2 and other[1] < box[3] - 2)
+
+
 def validate(sections, source, output):
     """Check the saved artifact, including coverage/order, native text and slide bounds."""
     prs = Presentation(output)
     if abs(prs.slide_width / prs.slide_height - 16 / 9) > 0.0001:
         raise ValueError("Expected 16:9 slide dimensions")
     check_prose(sections)
-    expected = [element for section in sections for element in section.elements]
+    expected = [element for section in sections for element in section.elements
+                if element.kind != "image"]
+    images = {element.key: (section.title.key, element) for section in sections
+              for element in section.elements if element.kind == "image"}
+    placed = []
     by_key = {element.key: element for element in expected}
     expected_titles = [section.title for section in sections]
     expected_eyebrows = {section.title.key: section.eyebrow.upper() for section in sections}
@@ -736,7 +808,25 @@ def validate(sections, source, output):
                     or shape.top + shape.height > prs.slide_height + 2):
                 raise ValueError(f"Slide {number}: out-of-bounds shape {shape.name}")
             if shape.shape_type == 13:  # MSO_SHAPE_TYPE.PICTURE
-                raise ValueError(f"Slide {number}: raster image found instead of editable content")
+                key = shape.name.split(":")[1] if shape.name.startswith("image:") else None
+                if key not in images:
+                    raise ValueError(f"Slide {number}: picture {shape.name!r} has no "
+                                     "![alt](images/...) source line")
+                title, element = images[key]
+                if shape.image.sha1 != Image.from_file(str(element.path)).sha1:
+                    raise ValueError(f"Slide {number}: picture differs from {element.path.name}")
+                if shape._element.nvPicPr.cNvPr.get("descr") != element.text:
+                    raise ValueError(f"Slide {number}: image alt text missing or changed")
+                if (shape.top < Inches(BODY_TOP) - 2
+                        or shape.top + shape.height > Inches(BODY_BOTTOM) + 2):
+                    raise ValueError(f"Slide {number}: image outside the content region")
+                placed.append((key, number, title))
+                box = (shape.left, shape.top, shape.left + shape.width, shape.top + shape.height)
+                if any(overlap(box, other) for other in boxes):
+                    raise ValueError(f"Slide {number}: image overlaps body text")
+                boxes.append(box)
+                has_body = True
+                continue
             if not shape.has_text_frame:
                 continue
             text = shape.text.replace("\v", "")
@@ -756,10 +846,8 @@ def validate(sections, source, output):
                 if shape.top + shape.height > Inches(BODY_BOTTOM) + 2:
                     raise ValueError(f"Slide {number}: body exceeds content region")
                 box = (shape.left, shape.top, shape.left + shape.width, shape.top + shape.height)
-                for other in boxes:
-                    if (box[0] < other[2] - 2 and other[0] < box[2] - 2
-                            and box[1] < other[3] - 2 and other[1] < box[3] - 2):
-                        raise ValueError(f"Slide {number}: overlapping body shapes")
+                if any(overlap(box, other) for other in boxes):
+                    raise ValueError(f"Slide {number}: overlapping body shapes")
                 boxes.append(box)
                 if not order or order[-1] != key:
                     order.append(key)
@@ -778,6 +866,9 @@ def validate(sections, source, output):
                 for run in paragraph.runs:
                     if run.hyperlink.address:
                         links.add(run.hyperlink.address)
+        if any(slide_number == number and image_title != title_key
+               for _, slide_number, image_title in placed):
+            raise ValueError(f"Slide {number}: image on the wrong slide")
         if not has_body or title_count != 1:
             raise ValueError(f"Slide {number}: empty/missing body or title")
         if eyebrow != (title_key, expected_eyebrows.get(title_key)):
@@ -785,6 +876,8 @@ def validate(sections, source, output):
         if title_key not in notes:
             notes[title_key] = (slide.notes_slide.notes_text_frame.text
                                 if slide.has_notes_slide else None)
+    if sorted(key for key, _, _ in placed) != sorted(images):
+        raise ValueError("Source images are missing or duplicated in the deck")
     if titles != [(element.key, element.text) for element in expected_titles]:
         raise ValueError("Source titles are missing, changed, or out of sequence")
     if order != [element.key for element in expected]:
@@ -815,11 +908,12 @@ def validate(sections, source, output):
     widest = max(sections, key=lambda section: section.prose_words)
     return (f"PASS: {len(sections)} source slides -> {len(prs.slides)} editable slides; "
             f"{len(expected)} source elements, {body_shapes} text boxes, "
-            f"{len(expected_notes)} notes pages, {len(links)} links; "
+            f"{len(expected_notes)} notes pages, {len(links)} links, "
+            f"{len(placed)} images; "
             f"wordiest face {widest.prose_words}/{PROSE_LIMIT - 1} words "
             f"({widest.title.text!r}). "
-            "Exact text/order, eyebrows, notes text, shape bounds, body overlap/height "
-            "budgets, XML/ZIP checked. No rendered inspection; font substitution and "
+            "Exact text/order, eyebrows, notes text, image sources/alt text, shape bounds, "
+            "body overlap/height budgets, XML/ZIP checked. No rendered inspection; font substitution and "
             "visual clipping need a render review.")
 
 

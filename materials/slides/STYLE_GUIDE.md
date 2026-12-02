@@ -97,7 +97,7 @@ Recommended vocabulary, so decks read as one course:
 ## 4. Components
 
 Use these building blocks. Anything else in the Markdown dialect is rejected by the
-build (tables, other block quotes, nested lists, images, HTML).
+build (tables, other block quotes, nested lists, inline images, HTML).
 
 ### Short lines
 
@@ -184,6 +184,17 @@ If a code line is too long, or there are two code panels, everything stacks full
 
 `[label](target)` keeps a clickable teal link. Local links are checked at build time.
 Prefer one link per slide.
+
+### Images
+
+A line `![alt text](images/file.png)` places one image below the title, scaled to the
+body area. Keep the file in `materials/slides/images/`.
+
+- **Real screenshots only**, such as a page students will see. No decorative images,
+  stock pictures or drawn diagrams.
+- **Alt text is required:** say what the screenshot shows.
+- **At most one image per slide.** Put the narration in the notes.
+- **Prefer text** whenever text, a code panel or cards can say it.
 
 ---
 

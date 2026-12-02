@@ -65,9 +65,15 @@ python scripts/build_slides.py \
   the title, code fences and speaker notes do not. The build fails and names the
   slide and its count, so move narration into a notes fence rather than trimming
   words to squeeze under the limit.
-- Tables, other block quotes, nested lists, checkboxes, images, HTML, and advanced
-  Markdown are outside this small converter's dialect. Use editable text for
-  simple diagrams. Do not add unsupported syntax expecting a rendered image.
+- **Images:** a line `![alt text](images/file.png)` places one real screenshot,
+  kept in `materials/slides/images/`, below the title, scaled to the body area that
+  the slide's other blocks leave free. At most one image per slide; alt text is
+  required and does not count toward the word limit. A slide with an image never
+  uses the split layout. Use images only for real screenshots, and prefer text
+  whenever text can say it.
+- Tables, other block quotes, nested lists, checkboxes, inline images, HTML, and
+  advanced Markdown are outside this small converter's dialect. Use editable text
+  for simple diagrams. Do not add unsupported syntax expecting a rendered image.
 - Markdown markers become text styling or native bullets. Link labels remain
   visible, with clickable targets. Local links are checked and rebased relative
   to the output file; distribute the repository with the deck to keep them usable.
@@ -126,8 +132,10 @@ Every build, and `--check-only`, reopens the PPTX and checks:
 - Speaker notes text, per slide, against the source's `notes` fences, and that no
   slide carries notes the source does not declare.
 - Clickable link targets and local source-link existence.
+- Every picture comes from an `![alt](images/...)` source line on that slide, with
+  the same file and alt text, inside the content region; any other picture fails.
 - Nonempty slides with one title and a body; expected slide XML parts; well-formed
-  XML/relationships and ZIP integrity; absence of raster pictures.
+  XML/relationships and ZIP integrity.
 - All shapes stay inside the slide; body text boxes (including those inside cards
   and callouts) do not overlap, stay inside the content region, and have enough
   height for their explicit display lines.

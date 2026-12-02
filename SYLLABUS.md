@@ -18,8 +18,8 @@ The course uses four repositories (see [GLOSSARY.md](GLOSSARY.md) for the terms)
 ## Audience and workload
 
 - **Audience:** 20 statistics students familiar with Python functions, pandas, and basic regression.
-- **Classroom time:** 14 hours 10 minutes across five sessions of 170 minutes each (see [session shape](#session-shape)).
-- **Outside-class work:** finish the session's guided exercise at home, about two hours after each of Sessions 1–4, eight hours in total. There is no separate homework; the exercise is the outside-class work.
+- **Classroom time:** 13 hours 10 minutes across five sessions: four of 170 minutes and Session 4 of 110 minutes (see [session shape](#session-shape)).
+- **Outside-class work:** finish the session's guided exercise at home, about two hours after each of Sessions 1–3, about six hours in total. There is no separate homework; the exercise is the outside-class work.
 - **Group size:** three or four students, with one public Backend repo per group.
 - **Language:** English.
 
@@ -48,7 +48,7 @@ By the end of the course, students should be able to:
 
 ## Session shape
 
-Every session has the same shape, 170 minutes in all:
+Every session except Session 4 has the same shape, 170 minutes in all:
 
 | Block | Minutes | Content |
 | --- | --- | --- |
@@ -58,6 +58,8 @@ Every session has the same shape, 170 minutes in all:
 | Hands-on | 60 | Guided practice in groups |
 
 Guided practice not finished in the 60 minutes continues at home (about 2 hours). Session 5 keeps the 170-minute length with a showcase schedule.
+
+**Exception: Session 4** is 110 minutes (50 / 10 / 50) with no hands-on block and no exercise. It is lecture and live demonstration only; groups add the API and Compose to their Backend repo for the final project.
 
 ## Teaching approach and projects
 
@@ -148,22 +150,19 @@ In your Backend repo, add one unit test and one integration test for your own fu
 
 ## Session 4: FastAPI and service orchestration
 
-**Duration:** 170 minutes
+**Duration:** 110 minutes (lecture and live demonstration; no hands-on block)
 
 **Core technologies:** FastAPI, uvicorn, Docker Compose, Streamlit (supplied).
 
 ### Topics
 
-- Hour one: adding an API to the Backend repo, with FastAPI as a regular dependency so the image contains it; the Frontend page's request and response as a contract; one processing function behind two interfaces (command line and API); invalid input as HTTP 422.
+- Hour one: adding an API to the Backend repo, with FastAPI as a regular dependency so the image contains it; the Frontend page's request and response as a contract; one processing function behind two interfaces (command line and API); running it with `uvicorn` and testing it in the browser on the `/docs` page (Swagger UI); invalid input as HTTP 422.
 - Hour two: one image, two commands: Compose runs the Session 3 image with `command:` overridden to start the API, and `build: .` during development; container networking and service names such as `http://backend:8000`, readiness, and building the Frontend repo from a pinned release in Compose.
-- Releasing `v0.2.0` through each student's own CI push job.
-- Comparing outputs across repeated local runs and local/container environments (last exercise step).
+- Demonstrated on the Reference Backend repo: releasing `v0.2.0` through the CI push job, and comparing the local command, `docker run`, and the API.
 
-### Guided practice
+### No exercise
 
-Run `docker compose up --build` with the supplied Frontend repo, trace a CSV upload from the page to the API and back, and diagnose one controlled configuration or connection fault. Release `v0.2.0` through your CI push job. Finish the exercise at home (about 2 hours); its last step is the local-versus-Docker output comparison for Session 5.
-
-**Progress checkpoint:** both services run together from the Backend repo, and `v0.2.0` is on Docker Hub.
+Session 4 is watch-only. Adding the API and Compose to your Backend repo, a tagged Release with the API, and the local-versus-Docker comparison are part of the final project.
 
 ## Session 5: Final showcase and live engineering review
 
@@ -194,6 +193,6 @@ All assessment takes place at the final presentation. There is no separate submi
 
 ## Course materials and surveys
 
-The [materials index](materials/README.md) links the Session 0 guide and instructor notes, the five editable PowerPoint decks and Markdown sources, four guided exercises, five instructor notes, surveys, and final checklist.
+The [materials index](materials/README.md) links the Session 0 guide and instructor notes, the five editable PowerPoint decks and Markdown sources, three guided exercises, five instructor notes, surveys, and final checklist.
 
 The [pre-course survey](materials/surveys/pre-course.md) covers prior experience, confidence, and setup readiness. The [post-course survey](materials/surveys/post-course.md) repeats relevant confidence and understanding questions and collects feedback. The surveys support course evaluation; they are not part of the pass/fail assessment.
