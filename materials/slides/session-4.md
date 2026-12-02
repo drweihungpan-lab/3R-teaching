@@ -1,5 +1,5 @@
 ### 3R COURSE · SESSION 4
-# Session 4: One Image, Two Commands
+# Session 4: An API and Docker Compose
 
 **Today:** Your function behind an API. Your image runs it. A page talks to it.
 
@@ -47,50 +47,6 @@ Ask 2–3 students. Steer toward: the same sealed recipe, the same
 ingredients, and a way for the counter (the page) to pass orders to the
 kitchen (the API). Last session you sealed the recipe as an image. Today
 the same image runs the kitchen, and the counter finds it by name.
-```
-
----
-
-### EXAMPLE · STAGE 6
-## Stage 6: An API and a Page
-
-```text
-terminal 1: uvicorn app.main:app
-terminal 2: streamlit run frontend/app.py
-```
-
-A page for people who **do not program.**
-
-> [!WARNING] **Works only on a correctly set-up machine,** with two terminals.
-
-```notes
-Device example, Stage 6 (3R-device-example, stage-6-api-ui). A FastAPI
-endpoint returns each device's predicted limit date; a one-page Streamlit
-app shows it. The pain: the right Python, the right packages, and two
-terminals running at once, in the right order.
-```
-
----
-
-### EXAMPLE · STAGE 7
-## Stage 7: Docker Compose
-
-```text
-local  DEV-C 2026-01-16
-docker DEV-C 2026-01-16
-MATCH: limit dates are identical
-```
-
-**One command** starts the API and the page.
-
-> [!TIP] **Same code, different environment, same answer.**
-
-```notes
-Stage 7 (stage-7-docker): docker compose up starts both services. Comparing
-the limit dates from a local run and a Docker run, exactly, is
-replicability. Session 5 recaps all seven stages; tell this story in your
-final presentation. Today you watch Stage 6 and 7 on the Reference repo;
-your group does them for its own package in the final project.
 ```
 
 ---

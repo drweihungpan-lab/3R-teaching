@@ -1,4 +1,4 @@
-# Session 4 instructor notes: one image, two commands
+# Session 4 instructor notes: an API and Docker Compose
 
 Docker basics were Session 3. Hour one puts the student's Session 2 function behind a FastAPI service. Students test it in the browser on the `/docs` page (Swagger UI). Hour two runs the **same image** as the API with Docker Compose next to the supplied Frontend page, and spends its time on networking, service names, readiness and the frontend. It ends with a demonstration of the `v0.2.0` release through CI on the Reference repo.
 
@@ -21,7 +21,7 @@ The slide "Try It Out in `/docs`" shows `materials/slides/images/session-4-swagg
 
 | Clock | Mode | Slides | Delivery |
 | --- | --- | --- | --- |
-| 0–8 | Opening | Back at the Bubble Tea Shop; Stage 6: An API and a Page; Stage 7: Docker Compose | Second shop, same tea? Then Stages 6 → 7. |
+| 0–8 | Opening | Today's Plan; Back at the Bubble Tea Shop | Second shop, same tea? The counter is the page, the kitchen is the API. |
 | 8–20 | One function, two interfaces | One Function, Two Interfaces; An API Is a Contract | The Frontend page fixes the contract: `POST /predict`, field `file`, a list of records. |
 | 20–35 | The API | The API in Twelve Lines; Dependencies Go in the Image | Live: `api.py`, `install_requires`, `make update-requirements`. |
 | 35–50 | Run it locally | Run the API Locally First; From `api.py` to `/docs`; Try It Out in `/docs`; WSL: Find the CSV From Windows; Bad Input Is a 422 | `uvicorn` piece by piece, the code-to-page mapping, the three Swagger checks. |

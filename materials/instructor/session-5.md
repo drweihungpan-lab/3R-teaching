@@ -13,7 +13,7 @@ Each group demonstrates its working application and shows the evidence in its ow
 
 | Clock | Mode | Slides | Delivery |
 | --- | --- | --- | --- |
-| 0–10 | Brief | Back at the bubble tea shop; The device example: seven stages; Our 170-minute showcase; Use your group slot; Final-only pass/fail assessment; Briefing | Ask how to prove both shops make the same tea. Recap the seven stages, explain the slot allocation, and walk through opening the evidence. |
+| 0–10 | Brief | Back at the bubble tea shop; The device example: pain to fix; Our 170-minute showcase; Use your group slot; Final-only pass/fail assessment; Briefing | Ask how to prove both shops make the same tea. Recap the five stages and Session 4, explain the slot allocation, and walk through opening the evidence. |
 | 10–155 | Group slots | Inspect environment, configuration, and Releases; Trace the working application; Show real startup and CSV results; Show validation and its test; Inspect local tests and hosted CI; Demonstrate the two practical Rs; Inspect agreement, field by field; Inspect collaboration and every member; Questions follow the evidence | Each group uses S minutes: half for the live demo, a third for evidence inspection, a sixth for questions. Insert the shared break at the published boundary. |
 | Break | Shared break | Shared break and remaining groups | 10 minutes at the published boundary. |
 | 165–170 | Closing | Closing | Connect environment, Release, API and page, containers, tests, comparisons, and peer review. |

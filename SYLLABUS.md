@@ -148,7 +148,7 @@ In your Backend repo, add one unit test and one integration test for your own fu
 
 **Progress checkpoint:** before Session 4, each student has passing local tests and green CI in their Backend repo with a reviewed pull request, `0.1.0` on Docker Hub, a partner's match evidence in the check-in issue, and a green CI push job for `v0.1.1`.
 
-## Session 4: FastAPI and service orchestration
+## Session 4: An API and Docker Compose
 
 **Duration:** 110 minutes (lecture and live demonstration; no hands-on block)
 
