@@ -1,6 +1,6 @@
 # Session 1 instructor notes: Environments and packages
 
-Delivery and rehearsal notes for 20 statistics students in groups of three or four. The session opens with introductions and class rules, then teaches environment isolation, package structure, and cookiecutter, and ends with 70 minutes of hands-on practice creating and pushing each group's Backend repo. Use the [slides](../slides/session-1.md), [guided exercise](../exercises/session-1.md), [syllabus](../../SYLLABUS.md), and [course definitions](../../GLOSSARY.md).
+Delivery and rehearsal notes for 20 statistics students in groups of at most three. The session opens with introductions and class rules, then teaches environment isolation, package structure, and cookiecutter, and ends with 70 minutes of hands-on practice creating and pushing each group's Backend repo. Use the [slides](../slides/session-1.md), [guided exercise](../exercises/session-1.md), [syllabus](../../SYLLABUS.md), and [course definitions](../../GLOSSARY.md).
 
 ---
 

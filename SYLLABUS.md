@@ -13,14 +13,14 @@ The course uses four repositories (see [GLOSSARY.md](GLOSSARY.md) for the terms)
 | This repository (3R-teaching) | Instructor | Materials only: syllabus, slides, exercises, instructor notes, glossary, decisions |
 | **Sandbox** (`3R-sandbox`) | Instructor, class-wide | Session check-in issues, the device example's seven stage folders, and starter files. Nothing in it counts as final-project evidence |
 | **Backend repo** | Each group, public | Created in Session 1 from the course cookiecutter; holds the group's package, command-line tool, tests, API and container setup |
-| **Frontend repo** | Instructor | One generic CSV-upload page. Groups build it from a pinned release in their Compose file and do not fork it |
+| **Frontend repo** | Each group, public | The group's Streamlit CSV-upload page and its Dockerfile, built from a pinned release in the group's Compose file. The instructor's [3R-frontend](https://github.com/drweihungpan-lab/3R-frontend) is the Reference Frontend repo to follow |
 
 ## Audience and workload
 
 - **Audience:** 20 statistics students familiar with Python functions, pandas, and basic regression.
 - **Classroom time:** 13 hours 10 minutes across five sessions: four of 170 minutes and Session 4 of 110 minutes (see [session shape](#session-shape)).
 - **Outside-class work:** finish the session's guided exercise at home, about two hours after each of Sessions 1–3, about six hours in total. There is no separate homework; the exercise is the outside-class work.
-- **Group size:** three or four students, with one public Backend repo per group.
+- **Group size:** at most three students, with one public Backend repo and one public Frontend repo per group.
 - **Language:** English.
 
 ## The three Rs in this course
@@ -43,7 +43,7 @@ By the end of the course, students should be able to:
 2. Collaborate through feature branches, descriptive commits, pull requests, and meaningful peer reviews.
 3. Generate a package from a template, explain how its modules, metadata, and command-line entry point fit together, and release it as a versioned Docker image that others can pull and run.
 4. Run tests for declared processing behavior and invalid inputs, and interpret local and CI failures.
-5. Connect the processing package to a FastAPI service and launch it with the Frontend repo using Docker Compose, explaining how the services communicate.
+5. Connect the processing package to a FastAPI service and launch it with the group's own Streamlit page using Docker Compose, explaining how the services communicate.
 6. Demonstrate repeatability and replicability with explicit output comparisons.
 
 ## Session shape
@@ -67,7 +67,7 @@ The [device example](GLOSSARY.md) is the one dataset used in class. It is synthe
 
 Each group will independently select its own dataset and statistical question for the final project. Topic approval is not required; groups may discuss their selected topic with the instructor. Cleaning, processing, summaries, visualization, and modeling are possible project activities. Modeling is optional, and complexity earns no additional credit.
 
-FastAPI, the Frontend repo's Streamlit page, and Docker Compose are required parts of every group's application. Students author backend code only; the Frontend repo is supplied.
+FastAPI, a Streamlit page in the group's own Frontend repo, and Docker Compose are required parts of every group's application. Groups write both the backend and the frontend, each with its own Dockerfile; the Reference Frontend repo is the example to follow. UI polish is not graded. The [final project brief](materials/assessment/final-project.md) lists the steps.
 
 Each student must author at least one pull request in their group's Backend repo and review at least one teammate's pull request there. Reviews must address behavior, tests, or clarity rather than provide approval alone. The instructor will inspect this evidence in each group's repository. Practice in the Sandbox does not count.
 
@@ -152,7 +152,7 @@ In your Backend repo, add one unit test and one integration test for your own fu
 
 **Duration:** 110 minutes (lecture and live demonstration; no hands-on block)
 
-**Core technologies:** FastAPI, uvicorn, Docker Compose, Streamlit (supplied).
+**Core technologies:** FastAPI, uvicorn, Docker Compose, Streamlit (the Reference Frontend repo).
 
 ### Topics
 
@@ -162,7 +162,7 @@ In your Backend repo, add one unit test and one integration test for your own fu
 
 ### No exercise
 
-Session 4 is watch-only. Adding the API and Compose to your Backend repo, a tagged Release with the API, and the local-versus-Docker comparison are part of the final project.
+Session 4 is watch-only. Adding the API and Compose to your Backend repo, building your own Streamlit page and its Dockerfile in a Frontend repo, a tagged Release with the API, and the local-versus-Docker comparison are part of the final project.
 
 ## Session 5: Final showcase and live engineering review
 
@@ -174,7 +174,8 @@ Each group will demonstrate its project and show the required evidence in its ow
 
 ### Required demonstration and evidence
 
-- Launch the backend and the Frontend repo's page with `docker compose up --build`.
+- Launch the backend and the group's own Frontend page with `docker compose up --build`.
+- Show the Frontend repo: the Streamlit page, its Dockerfile, and the pinned release Compose builds.
 - Upload the group's CSV data through the page, process it through FastAPI and the package, and display results.
 - Explain the connection between the page, API, processing package, and container services.
 - Show feature branches, descriptive commits, pull requests, and meaningful peer code reviews in the Backend repo.
@@ -184,6 +185,7 @@ Each group will demonstrate its project and show the required evidence in its ow
 - Demonstrate input validation and explain the relevant tests.
 - Demonstrate matching repeated local runs and matching local/Docker outputs using the declared comparison criteria.
 - Show environment and configuration hygiene, including appropriate ignore rules and a shareable configuration example.
+- Present `REFLECTION.md`: what each student learned in the course and their plan for applying it.
 
 ## Assessment policy
 

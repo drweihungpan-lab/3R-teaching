@@ -21,7 +21,8 @@ Each group demonstrates its working application and shows the evidence in its ow
 ## Demo and inspection cues
 
 - Environment: Python 3.12 in an active venv; the dependency declarations in `setup.cfg`; tagged Releases on Docker Hub pushed by the group's CI job, and the command run from a pulled image.
-- Application: an upload through the Frontend page reaches the group's API, which calls the package, and the result appears.
+- Application: an upload through the group's own Frontend page reaches the group's API, which calls the package, and the result appears. Compose builds the page from a pinned release of the group's Frontend repo.
+- Reflection: each student summarizes their section of `REFLECTION.md`, what they learned and their plan for applying it, during the questions.
 - Validation: one invalid input is rejected with a message, and the matching test passes.
 - Tests and CI: local pytest passing, and a green GitHub Actions run with the test job switched on for the demonstrated commit.
 - Practical Rs: local run 1 equals local run 2; the pulled Release image (command and API) agrees with the local run, with captures kept.

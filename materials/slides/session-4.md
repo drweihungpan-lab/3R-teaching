@@ -7,7 +7,7 @@
 Docker basics were Session 3: you already built, pushed and pulled an image.
 Today that same image gets a second job. Before the break: an API in front
 of the function you wrote in Session 2. After the break: Compose runs your
-image as the API next to the supplied page, and we spend the time on how
+image as the API next to the Reference Frontend page, and we spend the time on how
 the two services find each other.
 
 There is no hands-on block today: Session 4 is lecture and live demo only,
@@ -29,8 +29,8 @@ Backend repo for the final project.
 ```notes
 No timings on purpose. Everything today is demonstrated live on the
 Reference repo; there is no exercise. Your group does the same in its own
-Backend repo for the final project. The Frontend page is supplied: you
-configure it, you never edit it.
+Backend repo for the final project. The Reference Frontend page is the
+example: for the final project your group builds its own, the same way.
 ```
 
 ---
@@ -85,8 +85,8 @@ The page sends the CSV in the field `file`.
 > [!IMPORTANT] **Keep** `/predict` **and** `file` **exactly.**
 
 ```notes
-API: a defined way for programs to talk to each other. The Frontend repo
-fixes this contract for every group: POST {BACKEND_URL}/predict with the
+API: a defined way for programs to talk to each other. The Reference
+Frontend repo fixes this contract, and your own page can keep it: POST {BACKEND_URL}/predict with the
 CSV in the multipart field "file". It shows the first list of records in
 the JSON as a table, and an error's status and detail. The name /predict
 is the page's, even when your function computes a mean.
@@ -414,13 +414,13 @@ frontend:
     BACKEND_URL: http://backend:8000
 ```
 
-**Configure** it. **Never edit** it.
+**Pinned** to a tag. Yours will be too.
 
 ```notes
 Compose builds the page straight from the Frontend repo's tag v1.0.0: the
 same idea as your own Release, one fixed version everyone gets. BACKEND_URL
-is its only setting. If the page shows something odd, the fix is in your
-API's response, not in the page.
+is its only setting. For the final project, point this line at a tag of
+your group's own Frontend repo.
 ```
 
 ---
