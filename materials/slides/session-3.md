@@ -794,6 +794,6 @@ pass (needs, if), and pushes <user>/<package>:latest. Write it yourself
 from the docker/login-action and docker/build-push-action documentation.
 latest is not a Release: no version bump, no new tag.
 
-Session 4: one image, two commands. Compose runs the same image as a
+Session 4: an API and Docker Compose. Compose runs the same image as a
 FastAPI service next to the Frontend repo's page.
 ```

@@ -7,7 +7,7 @@ Start with the [syllabus](../SYLLABUS.md) for course facts and the [glossary](..
 | 1: Environments and packages | [Source](slides/session-1.md) | [Deck](slides/session-1.pptx) | [Exercise](exercises/session-1.md) | [Notes](instructor/session-1.md) |
 | 2: venv, Git, and pull requests | [Source](slides/session-2.md) | [Deck](slides/session-2.pptx) | [Exercise](exercises/session-2.md) | [Notes](instructor/session-2.md) |
 | 3: Tests, CI, and a Docker Hub Release | [Source](slides/session-3.md) | [Deck](slides/session-3.pptx) | [Exercise](exercises/session-3.md) | [Notes](instructor/session-3.md) |
-| 4: API, containers, Compose | [Source](slides/session-4.md) | [Deck](slides/session-4.pptx) | [Exercise](exercises/session-4.md) | [Notes](instructor/session-4.md) |
+| 4: API, containers, Compose | [Source](slides/session-4.md) | [Deck](slides/session-4.pptx) | None: lecture and live demo | [Notes](instructor/session-4.md) |
 | 5: Final showcase | [Source](slides/session-5.md) | [Deck](slides/session-5.pptx) | Final presentation | [Notes](instructor/session-5.md) |
 
 ## Session 0: required setup before Session 1
@@ -22,4 +22,4 @@ Session 0 is a self-paced pre-course step with no classroom hours. Students foll
 
 Surveys support course evaluation and are not graded.
 
-There is no separate homework: students finish each session's guided exercise at home (about 2 hours).
+There is no separate homework: students finish the guided exercise of Sessions 1–3 at home (about 2 hours each). Session 4 has no exercise; groups add the API and Compose for the final project.

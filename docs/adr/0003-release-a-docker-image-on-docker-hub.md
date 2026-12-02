@@ -38,6 +38,6 @@ Building without `--platform` keeps the first build simple, at the cost of an oc
 
 - Session 2 homework adds Docker Desktop (`docker run hello-world`) and a Docker Hub account.
 - Session 3 covers tests, CI and Docker, and ends with an assigned partner pulling and testing each image.
-- Session 4 runs the same image with Compose, overriding `command:` for the API, and releases `v0.2.0` through the student's CI job.
+- Session 4 runs the same image with Compose, overriding `command:` for the API, and demonstrates the `v0.2.0` release through CI on the Reference Backend repo; groups release their own version with the API for the final project.
 - Images must contain only synthetic data, since they are public.
 - Docker Hub's free-tier pull limits apply; a class pulling each other's small images stays far below them.
