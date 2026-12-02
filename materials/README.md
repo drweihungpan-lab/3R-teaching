@@ -18,6 +18,7 @@ Session 0 is a self-paced pre-course step with no classroom hours. Students foll
 
 - [Pre-course survey](surveys/pre-course.md): experience, confidence, and setup readiness.
 - [Post-course survey](surveys/post-course.md): matching questions and course feedback.
+- [Final project brief](assessment/final-project.md): the nine steps groups follow, from a real data use case to `docker compose up` and a reflection.
 - [Final presentation and pass/fail checklist](assessment/final-presentation.md): all mandatory engineering evidence.
 
 Surveys support course evaluation and are not graded.
