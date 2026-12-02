@@ -2,7 +2,7 @@
 
 - Demonstrate your group's working application and declared processing behavior.
 - Explain the evidence behind the results and each person's contribution.
-- Use your own Backend repo, dataset, and question in groups of three or four.
+- Use your own Backend and Frontend repos, dataset, and question in groups of at most three.
 - The [final presentation checklist](../assessment/final-presentation.md) governs this briefing.
 
 ---
@@ -79,7 +79,7 @@ result -> page -> visible table or chart
 ```
 
 - HTTP carries requests and responses between programs; the processing function works without the API or the page.
-- Instructor follows one request through the Frontend repo's client, your API module, and your package, checking inputs and returned results.
+- Instructor follows one request through your Frontend repo's client, your API module, and your package, checking inputs and returned results.
 - State your dataset, question, and expected behavior briefly before tracing your own application.
 
 ---

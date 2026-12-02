@@ -1,8 +1,8 @@
 # Session 4 instructor notes: an API and Docker Compose
 
-Docker basics were Session 3. Hour one puts the student's Session 2 function behind a FastAPI service. Students test it in the browser on the `/docs` page (Swagger UI). Hour two runs the **same image** as the API with Docker Compose next to the supplied Frontend page, and spends its time on networking, service names, readiness and the frontend. It ends with a demonstration of the `v0.2.0` release through CI on the Reference repo.
+Docker basics were Session 3. Hour one puts the student's Session 2 function behind a FastAPI service. Students test it in the browser on the `/docs` page (Swagger UI). Hour two runs the **same image** as the API with Docker Compose next to the Reference Frontend page, and spends its time on networking, service names, readiness and the frontend. It ends with a demonstration of the `v0.2.0` release through CI on the Reference repo.
 
-Session 4 is 110 minutes (50 / 10 / 50): lecture and live demo only, with **no hands-on block and no exercise**. Groups add the API and Compose to their own Backend repo, release their own version, and write the local-versus-Docker comparison for the final project. Use the [slides](../slides/session-4.md), the [glossary](../../GLOSSARY.md) and [ADR 0003](../../docs/adr/0003-release-a-docker-image-on-docker-hub.md).
+Session 4 is 110 minutes (50 / 10 / 50): lecture and live demo only, with **no hands-on block and no exercise**. Groups add the API and Compose to their own Backend repo, build their own Streamlit page in a Frontend repo, release their own version, and write the local-versus-Docker comparison for the final project. Use the [slides](../slides/session-4.md), the [glossary](../../GLOSSARY.md) and [ADR 0003](../../docs/adr/0003-release-a-docker-image-on-docker-hub.md).
 
 ## Prepare before class
 

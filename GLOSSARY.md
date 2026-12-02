@@ -41,8 +41,12 @@ The instructor's own Backend repo, generated from the same template as the group
 _Avoid_: Demo repo, example repo
 
 **Frontend repo**:
-The one instructor-owned repository holding the CSV upload page. Groups run it from a pinned release and do not fork or edit it.
+A group's second public repository, holding its Streamlit CSV upload page and the page's Dockerfile. The group's Compose file builds it from a pinned release.
 _Avoid_: UI repo
+
+**Reference Frontend repo**:
+The instructor's Frontend repo, [3R-frontend](https://github.com/drweihungpan-lab/3R-frontend), used in the Session 4 demonstration and as the example groups follow when they build their own.
+_Avoid_: Supplied frontend, demo frontend
 
 **Release**:
 A version fixed by a git tag and a Docker Hub image tag that share one number, such as `v0.1.0` and `<user>/<package>:0.1.0`. Anyone who runs that image gets identical code and dependencies. The package itself is not uploaded to PyPI ([decision record](docs/adr/0003-release-a-docker-image-on-docker-hub.md)). An image tagged `:latest`, such as the one the Session 3 CD bonus pushes on every merge to `main`, has no version and is not a Release.

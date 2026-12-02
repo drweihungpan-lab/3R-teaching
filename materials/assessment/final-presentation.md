@@ -2,7 +2,8 @@
 
 ## What you will demonstrate
 
-Work in groups of three or four, using your own public Backend repo. Choose your
+Work in groups of at most three, using your own public Backend and Frontend repos
+(see the [final project brief](final-project.md)). Choose your
 dataset and question independently; no topic approval is required. Modeling is
 optional. Explain your declared processing behavior in plain English, then show
 that the application, tests, comparisons, and collaboration evidence support it.
@@ -38,7 +39,7 @@ During your slot:
 2. Pull a tagged Release image from Docker Hub and run the command-line tool in
    it on your input with `docker run -v`.
 3. Run `docker compose up --build` live from the Backend repo. Show readiness,
-   upload your CSV input through the Frontend page, process it through your API
+   upload your CSV input through your own Frontend page, process it through your API
    and package, and show visible results. Explain the service communication; a
    Compose file alone is not evidence of working containers.
 4. Demonstrate a rejected invalid input and explain the validation rule and test.
@@ -47,6 +48,8 @@ During your slot:
    explain the agreement rules.
 6. Open the repository history, PRs, and substantive reviews. Every student
    explains their own contribution, authored PR, and review of a teammate's PR.
+7. Present `REFLECTION.md`: each student says what they learned and their plan
+   for applying it. This fits in the questions part of the slot.
 
 Inside Compose the page calls your API at `http://backend:8000`; `localhost`
 there means the page's own container. The host browser opens
@@ -74,7 +77,7 @@ See the [course glossary](../../GLOSSARY.md) for these course-specific R meaning
 
 ## 170-minute schedule
 
-Let `G` be the actual number of groups, each with three or four students. Reserve
+Let `G` be the actual number of groups, each with at most three students. Reserve
 10 minutes for the opening brief, 10 minutes for a shared break between group
 slots, and 5 minutes for closing. Each group receives `S = 145 / G` minutes.
 The total is `10 + 10 + 5 + G * (145 / G) = 170` minutes.
@@ -99,6 +102,7 @@ claim that they exist. Use these rows for all groups without adding scores.
 | Isolated environment and package setup | Show Python 3.12 in an active `venv`, its interpreter path, dependency declarations in `setup.cfg`, and the installed package working locally. |
 | Tagged Release | Show a git tag and the matching Docker Hub image tag, the CI job run that pushed it, and run the command-line tool from the pulled image successfully. |
 | Configuration hygiene | Open ignore rules and a shareable `.env.example`; confirm local `.env`, credentials, and `.venv` are kept out of tracked files/history. Explain local versus container configuration without displaying secrets. |
+| Group's own frontend | Open the Frontend repo: the Streamlit page reads `BACKEND_URL`, shows results and backend errors, and has a Dockerfile; Compose builds it from a pinned release of that repo. |
 | Separate package, API, and page | Trace one CSV request from the Frontend page through the API to the processing function. Show that processing is independent of HTTP and the page; explain inputs and returned results. |
 | Real Compose startup and service communication | Observe `docker compose up --build`, running frontend/backend services and backend readiness. Inspect page-to-API HTTP communication over the Compose network, the configured service address, and relevant logs/health responses. |
 | CSV upload and visible results | Observe the group's CSV upload in the page and successful API/package processing. Inspect visible results and relate them to the declared behavior. |
@@ -108,6 +112,7 @@ claim that they exist. Use these rows for all groups without adding scores.
 | Replicability | Inspect successful local versus real Docker comparison of the same code and input, with captures and execution logs. A simulated container or matching charts is insufficient. |
 | Explicit agreement rules | Inspect exact records/raw values/baselines/counts/null handling and derived-only tolerances documented in tests. Missing values remain distinct from zero; comparisons cannot drop fields or round mismatches away. |
 | Repository workflow and meaningful reviews | Open feature branches, descriptive commits, PRs, and teammate reviews in the Backend repo addressing behavior, tests, or clarity. Inspect responses/follow-up where concerns were raised; approval alone or “looks good” is insufficient. |
+| Reflection and plan | Open `REFLECTION.md` in the Backend repo: a section per student on what they learned and a concrete plan for applying it. Hear each student summarize theirs. Its content is not graded beyond being present and personal. |
 | Every individual's participation | For EACH student, verify at least one personally authored PR and at least one substantive review of a teammate's PR in the Backend repo, with authorship and review permalinks. Hear each student's explanation. Sandbox practice, generated template history, or instructor/agent work does not count. |
 
 Copy this individual evidence row for every member; complete it during the slot:
