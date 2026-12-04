@@ -21,17 +21,18 @@ The slide "Try It Out in `/docs`" shows `materials/slides/images/session-4-swagg
 
 | Clock | Mode | Slides | Delivery |
 | --- | --- | --- | --- |
-| 0–8 | Opening | Today's Plan; Back at the Bubble Tea Shop | Second shop, same tea? The counter is the page, the kitchen is the API. |
+| 0–8 | Opening | Recap: Tools and Concepts; Today's Plan; Back at the Bubble Tea Shop | Students fill in the blank Concept column for each tool aloud. Then: second shop, same tea? The counter is the page, the kitchen is the API. |
 | 8–20 | One function, two interfaces | One Function, Two Interfaces; An API Is a Contract | The Frontend page fixes the contract: `POST /predict`, field `file`, a list of records. |
 | 20–35 | The API | The API in Twelve Lines; Dependencies Go in the Image | Live: `api.py`, `install_requires`, `make update-requirements`. |
 | 35–50 | Run it locally | Run the API Locally First; From `api.py` to `/docs`; Try It Out in `/docs`; WSL: Find the CSV From Windows; Bad Input Is a 422 | `uvicorn` piece by piece, the code-to-page mapping, the three Swagger checks. |
 | 50–60 | Break | | 10 minutes. |
 | 60–70 | One image, two commands | One Image, Two Commands; Development: `build: .` | `entrypoint:` replaces the image's `ENTRYPOINT`; the Dockerfile is unchanged. |
-| 70–85 | Networking | Compose Puts Services on One Network; Addresses Depend on Who Is Calling; Pitfall: `localhost` in a Container | Service names as DNS; host ports versus container ports; `0.0.0.0`. |
-| 85–92 | Readiness | Started Is Not Ready | `healthcheck` and `depends_on: service_healthy`; read logs instead of adding `sleep`. |
-| 92–97 | The frontend | The Frontend Comes From a Pinned Tag | Built from `3R-frontend.git#v1.0.0`; configure `BACKEND_URL`, never edit. |
-| 97–107 | Demo | Demo: Run Both Services; Demo: A Controlled Connection Fault | Upload, then the wrong port, the message, `docker compose logs`. |
-| 107–110 | Release | Demo: Release `v0.2.0` Through CI; Prepare for Session 5 | Tag, watch the Actions run, Docker Hub page; the local-versus-Docker comparison. Point to the final-project guide. |
+| 70–82 | Networking | Compose Puts Services on One Network; Addresses Depend on Who Is Calling; Pitfall: `localhost` in a Container | Service names as DNS; host ports versus container ports; `0.0.0.0`. |
+| 82–87 | Readiness | Started Is Not Ready | `healthcheck` and `depends_on: service_healthy`; read logs instead of adding `sleep`. |
+| 87–90 | The frontend | The Frontend Comes From a Pinned Tag | Built from `3R-frontend.git#v1.0.0`; configure `BACKEND_URL`, never edit. |
+| 90–98 | Demo | Demo: Run Both Services; Demo: A Controlled Connection Fault | Upload, then the wrong port, the message, `docker compose logs`. |
+| 98–102 | Release | Demo: Release `v0.2.0` Through CI | Tag, watch the Actions run, Docker Hub page; the local-versus-Docker comparison. |
+| 102–110 | Final project | Your Final Project: Today's Demo, Your Data; Steps 1–6; Bring This to Session 5; Prepare for Session 5 | Walk through the [final project brief](../assessment/final-project.md) in build order: group and data, Backend repo, Frontend repo, images and Compose, the clean-clone run, `REFLECTION.md`, then the pass/fail showcase. |
 
 ## Cues and expected observations
 

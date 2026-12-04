@@ -71,7 +71,12 @@ python scripts/build_slides.py \
   required and does not count toward the word limit. A slide with an image never
   uses the split layout. Use images only for real screenshots, and prefer text
   whenever text can say it.
-- Tables, other block quotes, nested lists, checkboxes, inline images, HTML, and
+- **Tables:** a Markdown table with a header row and a `|---|` rule becomes a white
+  card: a teal uppercase mono header over a teal rule, hairlines between rows and
+  columns, and a bold first column. Earlier columns fit their text; the last column
+  takes the rest of the width, so it can stay empty as a fill-in column. Every cell,
+  empty or not, is an editable text box. Cell words count toward the word limit.
+- Other block quotes, nested lists, checkboxes, inline images, HTML, and
   advanced Markdown are outside this small converter's dialect. Use editable text
   for simple diagrams. Do not add unsupported syntax expecting a rendered image.
 - Markdown markers become text styling or native bullets. Link labels remain
