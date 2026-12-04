@@ -17,6 +17,55 @@ Backend repo for the final project.
 
 ---
 
+### RECAP · SESSIONS 1 TO 3
+## Recap: What Is Each Tool For?
+
+| Python | R | Concept |
+|---|---|---|
+| cookiecutter | usethis | |
+| Python package | R package | |
+| requirements.txt | renv.lock | |
+| unit test: pytest | testthat | |
+| CI: GitHub Actions | r-lib/actions | |
+| Docker | rocker images | |
+| Git | Git | |
+| code review | code review | |
+
+```notes
+Ask the class, row by row, and fill in the Concept column on the
+whiteboard or aloud (every Concept cell is an editable text box, so you can
+also type into the slide). Let students answer before you do.
+
+The point of the R column: the concepts are not Python's. Python is the
+example we used; every row has an R counterpart doing the same job.
+  - cookiecutter → usethis::create_package() (or a template repo)
+  - Python package (pyproject/setup.cfg) → R package (DESCRIPTION,
+    NAMESPACE, R/); devtools::install() / load_all()
+  - requirements.txt → renv: renv::snapshot() writes renv.lock,
+    renv::restore() rebuilds the same library
+  - pytest → testthat: usethis::use_testthat(), devtools::test()
+  - GitHub Actions → the same GitHub Actions with r-lib/actions:
+    usethis::use_github_action("check-standard") runs R CMD check
+  - Docker → the same Docker, starting FROM a rocker image such as
+    rocker/r-ver:4.4 (R pinned to a version)
+  - Git and code review → identical: branches, pull requests, reviews.
+    The RStudio Git pane and usethis::pr_init() help.
+
+Possible answers for the Concept column:
+  - cookiecutter: one standard project layout from a template (Session 1)
+  - Python package: installable, importable code; one function, many callers
+  - requirements.txt: pinned dependencies, the same environment everywhere
+  - unit test: the function's behaviour checked automatically (Session 3)
+  - CI: the tests run on every push and pull request, not only on my laptop
+  - Docker: the whole environment sealed in an image; "works on my machine"
+  - Git: history, branches, and going back to any version (Session 2)
+  - code review: a second pair of eyes through pull requests (Session 2)
+Tie the answers back to the three Rs: repeatability, replicability,
+reproducibility. Today adds one more interface, the API, on the same package.
+```
+
+---
+
 ### COURSE FORMAT
 ## Today's Plan
 

@@ -21,7 +21,7 @@ The slide "Try It Out in `/docs`" shows `materials/slides/images/session-4-swagg
 
 | Clock | Mode | Slides | Delivery |
 | --- | --- | --- | --- |
-| 0–8 | Opening | Today's Plan; Back at the Bubble Tea Shop | Second shop, same tea? The counter is the page, the kitchen is the API. |
+| 0–8 | Opening | Recap: Tools and Concepts; Today's Plan; Back at the Bubble Tea Shop | Students fill in the blank Concept column for each tool aloud. Then: second shop, same tea? The counter is the page, the kitchen is the API. |
 | 8–20 | One function, two interfaces | One Function, Two Interfaces; An API Is a Contract | The Frontend page fixes the contract: `POST /predict`, field `file`, a list of records. |
 | 20–35 | The API | The API in Twelve Lines; Dependencies Go in the Image | Live: `api.py`, `install_requires`, `make update-requirements`. |
 | 35–50 | Run it locally | Run the API Locally First; From `api.py` to `/docs`; Try It Out in `/docs`; WSL: Find the CSV From Windows; Bad Input Is a 422 | `uvicorn` piece by piece, the code-to-page mapping, the three Swagger checks. |
