@@ -25,12 +25,14 @@ Backend repo for the final project.
 3. **One image, two commands**
 4. **Networking** and readiness
 5. **Release** `v0.2.0`, demonstrated
+6. **Your final project**, step by step
 
 ```notes
 No timings on purpose. Everything today is demonstrated live on the
 Reference repo; there is no exercise. Your group does the same in its own
 Backend repo for the final project. The Reference Frontend page is the
 example: for the final project your group builds its own, the same way.
+The last part of today walks through the final project brief.
 ```
 
 ---
@@ -489,18 +491,242 @@ version with the API, and writes the same comparison, for the final project.
 
 ---
 
+### FINAL PROJECT · OVERVIEW
+## Your Final Project: Today's Demo, Your Data
+
+```text
+your CSV → your Streamlit page
+         → POST /predict on your API
+         → your package → table + chart
+```
+
+**Two repos, two containers, one command.**
+
+Shown live at the **Session 5 showcase**.
+
+```notes
+Everything you saw today, rebuilt by your group around your own data:
+a Backend repo (package, command-line tool, tests, CI, api.py, Dockerfile,
+compose.yaml) and a Frontend repo (a Streamlit page and its Dockerfile).
+docker compose up --build starts both. Two examples show every step; copy
+their structure and change what is specific to your data:
+  - Backend:  https://github.com/drweihungpan-lab/device_analysis_demo (branch session-4)
+  - Frontend: https://github.com/drweihungpan-lab/3R-frontend
+The full brief is materials/assessment/final-project.md. The next slides
+walk through it in the order you will build it.
+```
+
+---
+
+### FINAL PROJECT · STEP 1
+## Form a Group, Find a Real Question
+
+1. **Up to three people**, each authoring and reviewing a PR
+2. **A real use case:** who decides what with it?
+3. **A small, public CSV**
+
+> [!CAUTION] **Never commit** patient or personal data.
+
+```notes
+Groups of one, two or three. Agree who does what, but every member authors
+at least one pull request and reviews at least one teammate's. Write the
+members and their GitHub usernames in the Backend repo's README.
+
+The use case: two or three sentences on who would use the result and what
+decision it helps with. Your repos are public, so use open data (a
+government open-data portal, Kaggle, UCI) or a synthetic file that imitates
+your real data. A few hundred to a few thousand rows is enough; keep a
+small sample in the repo for tests. Cleaning, a summary per group, a trend
+or a simple model are all fine: complexity earns no extra credit.
+
+README: data source and licence, the question, the input columns your code
+expects, and what the output means.
+```
+
+---
+
+### FINAL PROJECT · STEP 2
+## The Backend Repo: Sessions 1 to 4
+
+1. **Cookiecutter package**, one processing function
+2. **Command line** and `ValueError` validation
+3. **pytest tests**, **CI** on every push
+4. `api.py`: `/health`, `/predict`, tried in `/docs`
+
+> [!TIP] **Every change: branch, pull request, review.**
+
+```notes
+Follow device_analysis_demo. Session 1: generate the repo from the course
+cookiecutter. Session 2: one processing function that reads a CSV (a path
+or a file object) and returns your result; it knows nothing about HTTP or
+Streamlit. A command-line tool runs the same function on a CSV file.
+Missing columns, wrong types or impossible values raise a clear ValueError.
+
+Session 3: pytest with at least one unit test, one integration test on the
+committed sample CSV, and one test for invalid input; decimals compared with
+pytest.approx. GitHub Actions runs the tests on every push and pull request.
+
+Session 4: api.py with GET /health returning {"status": "ok"} and
+POST /predict taking the uploaded CSV, returning JSON, and 422 with a clear
+message on invalid input. uvicorn <your_package>.api:app --port 8000, then
+http://127.0.0.1:8000/docs.
+
+All work on feature branches, merged through reviewed pull requests.
+```
+
+---
+
+### FINAL PROJECT · STEP 3
+## The Frontend Repo: Your Own Page
+
+1. **Upload a CSV** to `/predict`
+2. Show a **table** and **one chart**
+3. Errors are **shown**, never a crash
+4. Backend address from `BACKEND_URL`
+
+> [!TIP] **The page only displays; the package computes.**
+
+```notes
+A second public repo; follow 3R-frontend. app.py uploads a CSV, sends it to
+your backend's POST /predict, and shows the result as a table and at least
+one chart. When the backend rejects the file or cannot be reached, the page
+shows the message. One or two sentences on the page say what to upload and
+what the result means. requirements.txt lists streamlit, requests and
+anything else the page needs.
+
+BACKEND_URL comes from the environment, never written into the code.
+Because all processing stays in the backend package, the command line, the
+API and the page give the same answer.
+```
+
+---
+
+### FINAL PROJECT · STEP 4
+## Two Images, One Compose File
+
+```text
+backend repo
+  Dockerfile, compose.yaml
+  tag v0.2.0 → <user>/<package>:0.2.0
+frontend repo
+  Dockerfile, tag v1.0.0
+```
+
+`compose.yaml` builds the page from **your frontend tag**.
+
+> [!WARNING] `BACKEND_URL` **is** `http://backend:8000`, **not localhost.**
+
+```notes
+Backend: the template's Dockerfile; docker build works and docker run -v
+runs your command-line tool on a CSV from your laptop. Tag a Release such as
+v0.2.0; the CI job pushes <user>/<package>:0.2.0 to Docker Hub.
+
+Frontend: a Dockerfile like 3R-frontend's: python:3.12-slim, install
+requirements.txt, copy app.py, run Streamlit on 0.0.0.0 port 8501. docker
+build works on its own. Tag a release, for example v1.0.0.
+
+compose.yaml lives in the Backend repo, like device_analysis_demo's. The
+backend uses build: . or image: <user>/<package>:0.2.0. The frontend uses
+build: https://github.com/<you>/<frontend-repo>.git#v1.0.0; while you
+develop, build: ../<frontend-repo> with both repos cloned side by side.
+Copy the full file from the brief.
+```
+
+---
+
+### FINAL PROJECT · STEP 5
+## Prove It Runs on a Clean Clone
+
+```bash
+docker compose up --build
+```
+
+1. Backend **healthy**, page on `127.0.0.1:8501`
+2. Good CSV: **results**. Bad CSV: **the error**
+3. Command line twice, Release image once: **same output**
+
+```notes
+From the Backend repo. docker compose ps shows backend healthy and frontend
+running. Open http://127.0.0.1:8501, upload your CSV, the results appear.
+Upload an invalid CSV and the page shows the backend's message.
+http://127.0.0.1:8000/docs still works.
+
+Repeatability and replicability: run the command-line tool twice locally
+and once in the Docker Release image on the same CSV, and show that the
+outputs match under the rules your tests declare.
+
+You run this live at the showcase. Rehearse on a fresh clone first, and
+stop any other server on ports 8000 or 8501.
+```
+
+---
+
+### FINAL PROJECT · STEP 6
+## `REFLECTION.md`: What You Learned, What Comes Next
+
+1. **Learned:** a new tool, a solved problem, the three Rs
+2. **Plan:** one real task, three first steps, a date
+
+**Each member** writes their own section.
+
+```notes
+In the Backend repo, half a page each per part, presented in the last few
+minutes of your slot.
+
+What you learned: which tool or practice was new to you (venv, packages,
+branches and pull requests, code review, tests, CI, Docker, Docker Hub,
+FastAPI, Streamlit, Compose); one problem you hit and how you solved it;
+what repeatability, replicability and reproducibility mean to you now, with
+an example from your project.
+
+Your plan: one piece of current or future work (a thesis, a lab analysis, a
+job task) where you will use this; the first three concrete steps, for
+example "put my thesis analysis in a package with a venv"; when you will
+do them and what would show that it worked.
+```
+
+---
+
+### GRADING · SHOWCASE
+## Bring This to Session 5
+
+1. Repo and Docker Hub **links** in the README
+2. A laptop that runs `docker compose up --build`
+3. PRs, reviews, CI, **Releases** ready
+4. `REFLECTION.md`
+
+> [!IMPORTANT] **Pass/fail.** Every requirement must work **live**.
+
+```notes
+Pass/fail: every engineering requirement is mandatory, with no weighted
+scores. Statistics, UI polish and model complexity are not graded; the
+tests must still check the processing behaviour you declare. The result at
+your presentation is final: there is no resubmission.
+
+In your slot: state the dataset and question; run the command-line tool in
+your Release image with docker run -v; docker compose up --build live, an
+upload and a rejected file; local tests and the matching CI run; both
+output comparisons; history, PRs and reviews, each member explaining their
+own; then REFLECTION.md.
+
+The instructor checklist is materials/assessment/final-presentation.md.
+```
+
+---
+
 ### NEXT SESSION
 ## Prepare for Session 5
 
-**Before Session 5:** follow the final-project guide.
+**Before Session 5:** build it with the [final project brief](../assessment/final-project.md).
 
-**Next:** the final showcase in your Backend repo.
+**Next:** the final showcase, live from your Backend repo.
 
 ```notes
-Placeholder: the final-project guide is written separately; link it here
-when it exists.
+The brief is materials/assessment/final-project.md; every checkbox there is
+a step from today's walkthrough. The instructor checklist is
+materials/assessment/final-presentation.md.
 
 Session 5: each group demonstrates startup, an upload, tests and CI,
 Releases on Docker Hub, and the comparisons. Keep links to PRs, reviews and
-CI runs ready. See the final presentation checklist.
+CI runs ready.
 ```
