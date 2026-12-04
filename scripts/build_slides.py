@@ -71,10 +71,13 @@ EYEBROW_TONES = [
 CODE_PAD, CODE_INSET = 0.22, 0.28
 CARD_PAD, CARD_TAG = 0.2, 0.3
 STEP_GAP, STEP_ROW_GAP = 0.25, 0.25
+TABLE_PAD_X, TABLE_PAD_Y = 0.22, 0.035   # around each table cell's text
+TABLE_HEAD_SIZE = 11                     # the header row: mono, uppercase, teal
 
 IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
 IMAGE_DIR, IMAGE_TYPES = "images", (".png", ".jpg", ".jpeg")
 IMAGE_MIN_HEIGHT = 1.5  # inches; less than this is unreadable
+TABLE_RULE = re.compile(r"\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?")
 INLINE = re.compile(r"`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*")
 SHELL = {"bash", "sh", "shell", "console", "zsh"}
 
@@ -93,11 +96,12 @@ class Span:
 class Element:
     key: str
     spans: list[Span]
-    kind: str = "para"          # para | bullet | code | callout | step | image
+    kind: str = "para"          # para | bullet | code | callout | step | image | row
     lang: str = ""              # code fences
     path: Path | None = None    # images: the file under images/
     tone: str = ""              # callouts
     number: str = ""            # steps
+    cells: list = field(default_factory=list)  # table rows: one span list per cell
 
     @property
     def code(self):
@@ -113,8 +117,21 @@ class Element:
 
     @property
     def size(self):
-        return {"code": CODE_SIZE, "callout": CALLOUT_SIZE, "step": STEP_SIZE}.get(
-            self.kind, BODY_SIZE)
+        if self.kind == "row" and self.tone == "header":
+            return TABLE_HEAD_SIZE
+        return {"code": CODE_SIZE, "callout": CALLOUT_SIZE, "step": STEP_SIZE,
+                "row": STEP_SIZE}.get(self.kind, BODY_SIZE)
+
+    def cell(self, index):
+        """One table cell as an element of its own, for wrapping and drawing."""
+        return Element(self.key, self.cells[index] or [Span("")], kind="row",
+                       tone=self.tone)
+
+    @property
+    def words(self):
+        if self.kind == "row":
+            return sum(len("".join(s.text for s in cell).split()) for cell in self.cells)
+        return len(self.text.split())
 
     @property
     def leading(self):
@@ -138,7 +155,7 @@ class Section:
     @property
     def prose_words(self):
         """Words on the slide face. Eyebrow, title, code and notes are exempt."""
-        return sum(len(element.text.split()) for element in self.elements
+        return sum(element.words for element in self.elements
                    if element.kind not in ("code", "image"))
 
 
@@ -262,6 +279,23 @@ def parse_source(source):
             current.elements.append(Element(key, inline(callout[2]), kind="callout",
                                             tone=callout[1]))
             continue
+        if TABLE_RULE.fullmatch(line.strip()):
+            last = current.elements[-1] if current.elements else None
+            if not last or last.kind != "row" or last.key != f"line-{number - 1}":
+                raise ValueError(f"Line {number}: a table rule must follow the header row")
+            last.tone = "header"
+            continue
+        row = re.fullmatch(r"\|(.*)\|", line.strip())
+        if row:
+            cells = [inline(cell.strip()) if cell.strip() else []
+                     for cell in row[1].split("|")]
+            last = current.elements[-1] if current.elements else None
+            if last and last.kind == "row" and len(last.cells) != len(cells):
+                raise ValueError(f"Line {number}: every table row needs "
+                                 f"{len(last.cells)} cells")
+            current.elements.append(Element(key, [s for c in cells for s in c] or [Span("")],
+                                            kind="row", cells=cells))
+            continue
         step = re.fullmatch(r"(\d+)\. (.+)", line)
         if step:
             current.elements.append(Element(key, inline(step[2]), kind="step",
@@ -276,6 +310,11 @@ def parse_source(source):
         raise ValueError("Unclosed code fence")
     if not sections or expect_title:
         raise ValueError("Source is empty or ends with an empty slide")
+    for section in sections:
+        rows = [e for e in section.elements if e.kind == "row"]
+        if rows and rows[0].tone != "header":
+            raise ValueError(f"Table under {section.title.text!r} needs a header row "
+                             "and a |---| rule")
     if any(not section.elements or not any(e.text.strip() for e in section.elements)
            for section in sections):
         raise ValueError("Every source slide needs a title and nonempty body")
@@ -515,7 +554,7 @@ def group_blocks(elements):
     """Consecutive code lines form one terminal; consecutive steps form one row."""
     blocks = []
     for element in elements:
-        kind = element.kind if element.kind in ("code", "step") else None
+        kind = element.kind if element.kind in ("code", "step", "row") else None
         if kind and blocks and blocks[-1][0] == kind and blocks[-1][1][-1].lang == element.lang:
             blocks[-1][1].append(element)
         else:
@@ -533,6 +572,31 @@ def step_layout(items, width):
     text_height = max((len(r) * items[0].leading + items[0].pad) / 72 for r in wraps)
     card = CARD_PAD + CARD_TAG + text_height + CARD_PAD
     return columns, card_width, wraps, card, rows * card + (rows - 1) * STEP_ROW_GAP
+
+
+def table_layout(items, width):
+    """Column widths, wrapped cells and row heights; the last column takes the rest."""
+    count = len(items[0].cells)
+    widths = []
+    for index in range(count - 1):
+        cells = [item.cell(index) for item in items]
+        natural = max(sum(character_width(c, cell.size, span.code)
+                          for span in cell.spans for c in span.text) for cell in cells)
+        widths.append(min((natural + 20) / 72 + 2 * TABLE_PAD_X, width * 0.45))
+    widths.append(width - sum(widths))
+    if widths[-1] < 1.0:
+        raise ValueError("A table's last column has no room left")
+    rows, heights = [], []
+    for item in items:
+        cells = []
+        for index, column in enumerate(widths):
+            cell = item.cell(index)
+            cells.append((cell, wrapped_ranges(cell, cell.size,
+                                               text_width(column - 2 * TABLE_PAD_X + 0.16))))
+        rows.append(cells)
+        heights.append(max((len(r) * c.leading + c.pad) / 72 for c, r in cells)
+                       + 2 * TABLE_PAD_Y)
+    return widths, rows, heights
 
 
 def code_lines(items, width):
@@ -563,6 +627,9 @@ def measure(kind, items, width):
     if kind == "step":
         layout = step_layout(items, width)
         return layout[-1], layout
+    if kind == "row":
+        layout = table_layout(items, width)
+        return sum(layout[2]) + 2 * TABLE_PAD_Y, layout
     raise AssertionError(kind)
 
 
@@ -582,7 +649,7 @@ def try_split(blocks, top):
     for part in (blocks[:codes[0] + 1], blocks[codes[0] + 1:]):
         column = []
         for kind, items in part:
-            if kind == "step":
+            if kind in ("step", "row"):
                 return None
             height, payload = measure(kind, items, width)
             if kind == "code" and any(len(rows) > 1 for _, rows, _ in payload):
@@ -728,9 +795,50 @@ def draw(slide, kind, items, payload, x, y, width, height, source, output):
                   card_width - 2 * CARD_PAD, item.number.zfill(2), 10.5, TEAL, bold=True)
             body_text(slide, item, rows, cx + CARD_PAD - 0.08, cy + CARD_PAD + CARD_TAG,
                       card_width - 2 * CARD_PAD + 0.16, source, output)
+    elif kind == "row":
+        draw_table(slide, items, payload, x, y, width, height, source, output)
     else:
         body_text(slide, items[0], payload, x - 0.11, y, width + 0.11, source, output,
                   inset=26 if kind == "bullet" else 0)
+
+
+def draw_table(slide, items, payload, x, y, width, height, source, output):
+    """A white card: teal mono header over a teal rule, hairlines between rows and
+    columns, bold first column. Every cell, empty or not, is an editable text box."""
+    widths, rows, heights = payload
+    card(slide, f"table:{items[0].key}", x, y, width, height).adjustments[0] = 0.03
+    row_y = y + TABLE_PAD_Y
+    head = heights[0] if items[0].tone == "header" else 0
+    column_x = x
+    for column in widths[:-1]:
+        column_x += column
+        block(slide, f"table-column:{items[0].key}", column_x, y + TABLE_PAD_Y + head,
+              0.01, height - 2 * TABLE_PAD_Y - head, THEME["border"])
+    for position, (item, cells, row_height) in enumerate(zip(items, rows, heights)):
+        if position:
+            header_rule = items[position - 1].tone == "header"
+            block(slide, f"table-rule:{item.key}", x + 0.12, row_y - 0.01, width - 0.24,
+                  0.025 if header_rule else 0.01,
+                  THEME["accent"] if header_rule else THEME["border"])
+        cell_x = x
+        for index, ((cell, ranges), column) in enumerate(zip(cells, widths)):
+            text_height = (len(ranges) * cell.leading + cell.pad) / 72
+            _, paragraph = textbox(slide, f"content:{item.key}:c{index}",
+                                   cell_x + TABLE_PAD_X - 0.08,
+                                   row_y + (row_height - text_height) / 2,
+                                   column - 2 * TABLE_PAD_X + 0.16, text_height, cell.size)
+            paragraph.line_spacing = Pt(cell.leading)
+            add_runs(paragraph, cell, ranges, cell.size, source, output)
+            for run in paragraph.runs:
+                if item.tone == "header":
+                    run.font.name, run.font.bold = MONO_FONT, True
+                    run.font.color.rgb = color(THEME["accent"])
+                    run.font._rPr.set("cap", "all")
+                    run.font._rPr.set("spc", "80")
+                elif index == 0:
+                    run.font.bold = True
+            cell_x += column
+        row_y += row_height
 
 
 def recolor_links(prs):
